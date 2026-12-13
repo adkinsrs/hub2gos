@@ -44,7 +44,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="prev" title="Welcome to hub2gos documentation!" href="index.html" />
+    <link rel="prev" title="User guide" href="user_guide.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -130,6 +130,13 @@
 <nav>
   <ul class="bd-navbar-elements navbar-nav">
     
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide.html">
+    User guide
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
     Changelog
@@ -216,6 +223,13 @@
 <nav>
   <ul class="bd-navbar-elements navbar-nav">
     
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide.html">
+    User guide
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
     Changelog
@@ -330,12 +344,21 @@ and this project adheres to <a class="reference external" href="https://semver.o
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p>A user guide on the documentation site (<code class="docutils literal notranslate"><span class="pre">docs/source/user_guide.md</span></code>) covering the Python workflow: loading hubs, <code class="docutils literal notranslate"><span class="pre">build_tracks</span></code> and <code class="docutils literal notranslate"><span class="pre">compile_track_stanzas</span></code>, every <code class="docutils literal notranslate"><span class="pre">RenderOptions</span></code> field, skipped-track reason codes, palette order, track type policy, Hi-C views, track ids, and the <code class="docutils literal notranslate"><span class="pre">gos_*</span></code> hub fields. The API reference now includes <code class="docutils literal notranslate"><span class="pre">hub2gos.options</span></code> and <code class="docutils literal notranslate"><span class="pre">hub2gos.exceptions</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">HiCViewSpec</span></code> container: a square overlay view holding one Hi-C track, with id <code class="docutils literal notranslate"><span class="pre">{prefix}view-{track}</span></code>, so callers can overlay their own tracks (such as a highlighted region) on the matrix.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RenderOptions(hic_highlight=(chromosome,</span> <span class="pre">start,</span> <span class="pre">end))</span></code> draws a translucent yellow box over that region on every Hi-C matrix (for example, around the gene being viewed). <code class="docutils literal notranslate"><span class="pre">HiCViewSpec</span></code> takes the same region as <code class="docutils literal notranslate"><span class="pre">highlight</span></code>. The box is a track with id <code class="docutils literal notranslate"><span class="pre">{prefix}highlight-{track}</span></code>; its look is set by <code class="docutils literal notranslate"><span class="pre">HIC_HIGHLIGHT_COLOR</span></code>, <code class="docutils literal notranslate"><span class="pre">HIC_HIGHLIGHT_OPACITY</span></code> and <code class="docutils literal notranslate"><span class="pre">HIC_HIGHLIGHT_STROKE_WIDTH</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">HiCSpec</span></code> takes a <code class="docutils literal notranslate"><span class="pre">colorscale</span></code> argument (one of <code class="docutils literal notranslate"><span class="pre">HIC_COLORSCALES</span></code>; default “bupu”).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">compile_track_stanzas</span></code> takes a keyword-only <code class="docutils literal notranslate"><span class="pre">x_axis</span></code> option (“none”, “top” or “bottom”), and the CLI a matching <code class="docutils literal notranslate"><span class="pre">--x-axis</span></code> flag.</p></li>
-<li><p>Colorblind mode: <code class="docutils literal notranslate"><span class="pre">compile_track_stanzas(colorblind=True)</span></code> (or <code class="docutils literal notranslate"><span class="pre">--colorblind</span></code>) replaces the hub’s track colors with the Okabe-Ito palette (<code class="docutils literal notranslate"><span class="pre">COLORBLIND_PALETTE</span></code>), in hub order, and draws Hi-C tracks with the “cividis” color scale. A caller can pass its own <code class="docutils literal notranslate"><span class="pre">palette</span></code> instead; it repeats if there are more tracks than colors.</p></li>
-<li><p>URL checks: each track’s data URL must be an absolute http(s) URL and, for BigWig, BED, BAM and VCF tracks, end with the expected suffix (query strings are allowed). By default a failing track is left out with a warning; with <code class="docutils literal notranslate"><span class="pre">compile_track_stanzas(url_check=&quot;error&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">--strict-urls</span></code> it raises <code class="docutils literal notranslate"><span class="pre">TrackUrlError</span></code> (a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> subclass).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build_tracks(stanzas,</span> <span class="pre">options)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">BuildResult</span></code>: the rendered tracks in hub order, a <code class="docutils literal notranslate"><span class="pre">SkippedTrack</span></code> entry for each track that couldn’t be drawn, and <code class="docutils literal notranslate"><span class="pre">hic_found</span></code>. Each entry has the track name, label, type, parent (for multiWig members), a message for the hub’s author, and a reason code (<code class="docutils literal notranslate"><span class="pre">url_check</span></code>, <code class="docutils literal notranslate"><span class="pre">refused_type</span></code>, <code class="docutils literal notranslate"><span class="pre">unsupported_type</span></code> or <code class="docutils literal notranslate"><span class="pre">empty_container</span></code>). Tracks hidden with <code class="docutils literal notranslate"><span class="pre">visibility</span> <span class="pre">hide</span></code> are not reported. Use it to build your own layout; <code class="docutils literal notranslate"><span class="pre">compile_track_stanzas</span></code> is now <code class="docutils literal notranslate"><span class="pre">build_tracks</span></code> followed by <code class="docutils literal notranslate"><span class="pre">gos.vertical</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RenderOptions</span></code> dataclass holding the rendering options below. Pass it as <code class="docutils literal notranslate"><span class="pre">options=</span></code> to <code class="docutils literal notranslate"><span class="pre">build_tracks</span></code> or <code class="docutils literal notranslate"><span class="pre">compile_track_stanzas</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RenderOptions.x_axis</span></code> (“none”, “top” or “bottom”), and the CLI’s matching <code class="docutils literal notranslate"><span class="pre">--x-axis</span></code> flag.</p></li>
+<li><p>Layout options in <code class="docutils literal notranslate"><span class="pre">RenderOptions</span></code>: <code class="docutils literal notranslate"><span class="pre">width</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code>, <code class="docutils literal notranslate"><span class="pre">prefix</span></code> (prepended to every track and view id, so one hub can be drawn twice in a spec), <code class="docutils literal notranslate"><span class="pre">hic_colorscale</span></code>, and <code class="docutils literal notranslate"><span class="pre">visibility_scale</span></code> (how each visibility scales the track height; default dense 1.0, full 1.5). <code class="docutils literal notranslate"><span class="pre">TrackSpec</span></code> and <code class="docutils literal notranslate"><span class="pre">ViewSpec</span></code> take matching <code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code> arguments, and <code class="docutils literal notranslate"><span class="pre">TrackSpec</span></code> takes <code class="docutils literal notranslate"><span class="pre">visibility_scale</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RenderOptions.scale_multiwig_height</span></code> applies <code class="docutils literal notranslate"><span class="pre">visibility_scale</span></code> to multiWig views too (off by default, so they keep the base height), and <code class="docutils literal notranslate"><span class="pre">RenderOptions.default_visibility</span></code> sets the visibility of a stanza with no <code class="docutils literal notranslate"><span class="pre">visibility</span></code> field (default “dense”, as before).</p></li>
+<li><p>Track type policy: <code class="docutils literal notranslate"><span class="pre">RenderOptions.builders</span></code> swaps in your own <code class="docutils literal notranslate"><span class="pre">TrackSpec</span></code> subclass for a track type (or adds a type), and <code class="docutils literal notranslate"><span class="pre">RenderOptions.refuse</span></code> leaves a type out with a reason, reported as <code class="docutils literal notranslate"><span class="pre">refused_type</span></code>. For example, <code class="docutils literal notranslate"><span class="pre">RenderOptions(refuse={&quot;bam&quot;:</span> <span class="pre">&quot;BAM</span> <span class="pre">tracks</span> <span class="pre">are</span> <span class="pre">too</span> <span class="pre">resource-intensive.&quot;})</span></code>.</p></li>
+<li><p>Colorblind mode: <code class="docutils literal notranslate"><span class="pre">RenderOptions(colorblind=True)</span></code> (or <code class="docutils literal notranslate"><span class="pre">--colorblind</span></code>) replaces the hub’s track colors with colorcet’s <code class="docutils literal notranslate"><span class="pre">glasbey_cool</span></code> palette (<code class="docutils literal notranslate"><span class="pre">COLORBLIND_PALETTE</span></code>, the same one gEAR uses), in hub order, and draws Hi-C tracks with the “cividis” color scale. A caller can pass its own <code class="docutils literal notranslate"><span class="pre">palette</span></code> instead; it repeats if there are more tracks than colors. Colors follow hub order: every track of a supported, non-refused type except Hi-C takes the next color, even when it is hidden or fails the URL check, so two panels drawn from the same hub get the same colors.</p></li>
+<li><p>URL checks: each track’s data URL must be an absolute http(s) URL and, for BigWig, BED, BAM and VCF tracks, end with the expected suffix (query strings are allowed). By default (<code class="docutils literal notranslate"><span class="pre">url_check=&quot;skip&quot;</span></code>) a failing track is logged and left out; with <code class="docutils literal notranslate"><span class="pre">RenderOptions(url_check=&quot;error&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">--strict-urls</span></code> it raises <code class="docutils literal notranslate"><span class="pre">TrackUrlError</span></code> (a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> subclass).</p></li>
 <li><p>All <code class="docutils literal notranslate"><span class="pre">gos_*</span></code> stanza fields reach the track spec as <code class="docutils literal notranslate"><span class="pre">gos_options</span></code>. BigInteract tracks read <code class="docutils literal notranslate"><span class="pre">gos_flip</span></code> to draw arcs downward.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build_tracks</span></code>, <code class="docutils literal notranslate"><span class="pre">compile_track_stanzas</span></code>, <code class="docutils literal notranslate"><span class="pre">load_hub</span></code>, <code class="docutils literal notranslate"><span class="pre">RenderOptions</span></code>, <code class="docutils literal notranslate"><span class="pre">BuildResult</span></code>, <code class="docutils literal notranslate"><span class="pre">SkippedTrack</span></code> and the exceptions can be imported from <code class="docutils literal notranslate"><span class="pre">hub2gos</span></code> directly.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">validate_track_contents(stanzas,</span> <span class="pre">allowed_types=...)</span></code> accepts only the given track types (default: all supported types), so an application can reject a type, such as BAM, when a hub is uploaded.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">hub2gos.exceptions</span></code> module with <code class="docutils literal notranslate"><span class="pre">Hub2GosError</span></code> and <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code>. <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code> is also a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, so existing <code class="docutils literal notranslate"><span class="pre">except</span> <span class="pre">ValueError</span></code> code keeps working.</p></li>
 </ul>
 </section>
@@ -349,6 +372,7 @@ and this project adheres to <a class="reference external" href="https://semver.o
 <li><p><code class="docutils literal notranslate"><span class="pre">render()</span></code> checks the data URL before encoding; <code class="docutils literal notranslate"><span class="pre">get_encoding()</span></code> still builds the encoding without checks. MultiWig views leave out members whose URL fails, and are skipped if none are left.</p></li>
 <li><p>Skipped tracks (unsupported type, hidden, failed URL check, empty MultiWig container) are logged with the track name and reason.</p></li>
 <li><p>A stanza with no <code class="docutils literal notranslate"><span class="pre">track</span></code> field raises <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code> (still a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>).</p></li>
+<li><p>New runtime dependency: <code class="docutils literal notranslate"><span class="pre">colorcet&gt;=3.1.0</span></code> (no dependencies of its own), for the colorblind palette.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">quick_viewer.html</span></code> loads gosling.js 1.0.7 (was 1.0.6), the same version gEAR uses.</p></li>
 </ul>
 </section>
@@ -475,12 +499,12 @@ and this project adheres to <a class="reference external" href="https://semver.o
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="index.html"
+       href="user_guide.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Welcome to hub2gos documentation!</p>
+        <p class="prev-next-title">User guide</p>
       </div>
     </a>
 </div>

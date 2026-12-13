@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>User guide &#8212; hub2gos 0.3.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=e259d695"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Changelog" href="changelog.html" />
+    <link rel="prev" title="Welcome to hub2gos documentation!" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.3" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">hub2gos 0.3.0 documentation</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">User guide</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="user-guide">
+<h1>User guide<a class="headerlink" href="#user-guide" title="Link to this heading">#</a></h1>
+<p>This guide covers using hub2gos from Python: loading a hub, turning its tracks into a Gosling spec, and choosing how the tracks are drawn. For installation, the command line, and the file formats hub2gos supports, see the <a class="reference internal" href="index.html"><span class="std std-doc">overview</span></a>. For each function and class, see the API reference on the same page.</p>
+<section id="loading-a-hub">
+<h2>Loading a hub<a class="headerlink" href="#loading-a-hub" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">load_hub()</span></code> reads a <code class="docutils literal notranslate"><span class="pre">hub.txt</span></code> file from a local path or an <code class="docutils literal notranslate"><span class="pre">http(s)://</span></code> URL and returns its track stanzas as a list of dicts.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hub2gos</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_hub</span>
+
+<span class="c1"># Standard mode: hub.txt points to genomes.txt, which points to one trackDb.txt per assembly</span>
+<span class="n">stanzas</span> <span class="o">=</span> <span class="n">load_hub</span><span class="p">(</span><span class="s2">"https://example.com/hub/hub.txt"</span><span class="p">,</span> <span class="n">assembly</span><span class="o">=</span><span class="s2">"mm10"</span><span class="p">)</span>
+
+<span class="c1"># useOneFile mode: the tracks are in hub.txt itself, so no assembly is needed</span>
+<span class="n">stanzas</span> <span class="o">=</span> <span class="n">load_hub</span><span class="p">(</span><span class="s2">"path/to/hub.txt"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>In standard mode, a relative <code class="docutils literal notranslate"><span class="pre">bigDataUrl</span></code> is resolved against the trackDb file that contains it. Each stanza is validated. A hub or stanza with a problem raises <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code>, whose message names the track and the problem and is written for the hub’s author. <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code> is a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, so existing <code class="docutils literal notranslate"><span class="pre">except</span> <span class="pre">ValueError</span></code> code also catches it.</p>
+<p>If you read the hub files yourself, parse them with <code class="docutils literal notranslate"><span class="pre">parse_hub_from_file()</span></code> and <code class="docutils literal notranslate"><span class="pre">parse_tracks_from_trackdb()</span></code> from <code class="docutils literal notranslate"><span class="pre">hub2gos.parser</span></code>. Then validate them with <code class="docutils literal notranslate"><span class="pre">validate_hub_contents()</span></code> and <code class="docutils literal notranslate"><span class="pre">validate_track_contents()</span></code>.</p>
+</section>
+<section id="building-a-spec">
+<h2>Building a spec<a class="headerlink" href="#building-a-spec" title="Link to this heading">#</a></h2>
+<p>There are two ways to turn stanzas into Gosling:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">compile_track_stanzas(stanzas,</span> <span class="pre">coords=None,</span> <span class="pre">options=None)</span></code> returns one vertical <code class="docutils literal notranslate"><span class="pre">gos.View</span></code> holding every track, ready to save with <code class="docutils literal notranslate"><span class="pre">view.to_json()</span></code>. <code class="docutils literal notranslate"><span class="pre">coords</span></code> such as <code class="docutils literal notranslate"><span class="pre">&quot;chr1:1000000-2000000&quot;</span></code> sets where the view opens, with 1,500 bp of padding on each side.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build_tracks(stanzas,</span> <span class="pre">options=None)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">BuildResult</span></code>. Use it when you lay the tracks out yourself, for example in a <code class="docutils literal notranslate"><span class="pre">gos.stack</span></code> with your own annotation track, or when you want to know which tracks were left out.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">gosling</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gos</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hub2gos</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_tracks</span><span class="p">,</span> <span class="n">RenderOptions</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">build_tracks</span><span class="p">(</span><span class="n">stanzas</span><span class="p">,</span> <span class="n">RenderOptions</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"left-"</span><span class="p">))</span>
+
+<span class="n">panel</span> <span class="o">=</span> <span class="n">gos</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="o">*</span><span class="n">result</span><span class="o">.</span><span class="n">tracks</span><span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"left-view"</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">skipped</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">skipped</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">skipped</span><span class="o">.</span><span class="n">reason</span><span class="p">,</span> <span class="n">skipped</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A <code class="docutils literal notranslate"><span class="pre">BuildResult</span></code> has three fields:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Field</p></th>
+<th class="head text-left"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">tracks</span></code></p></td>
+<td class="text-left"><p>The rendered tracks and views (<code class="docutils literal notranslate"><span class="pre">gos.Track</span></code> or <code class="docutils literal notranslate"><span class="pre">gos.View</span></code>), in hub order. They aren’t wrapped in a stack or a view, and have no <code class="docutils literal notranslate"><span class="pre">linkingId</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code></p></td>
+<td class="text-left"><p>A <code class="docutils literal notranslate"><span class="pre">SkippedTrack</span></code> for each track that was left out (see <a class="reference internal" href="#skipped-tracks"><span class="xref myst">Skipped tracks</span></a>).</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">hic_found</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if at least one Hi-C track was drawn. A hidden Hi-C track doesn’t count.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The same stanzas and options always give the same output.</p>
+</section>
+<section id="rendering-options">
+<h2>Rendering options<a class="headerlink" href="#rendering-options" title="Link to this heading">#</a></h2>
+<p>Pass a <code class="docutils literal notranslate"><span class="pre">RenderOptions</span></code> to either function. Every field is optional, and the object can’t be changed once created. An invalid value raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when you create it.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Option</p></th>
+<th class="head text-left"><p>Default</p></th>
+<th class="head text-left"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">width</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">1180</span></code></p></td>
+<td class="text-left"><p>Width of every track and view, in pixels. Hi-C views are <code class="docutils literal notranslate"><span class="pre">width</span></code> × <code class="docutils literal notranslate"><span class="pre">width</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">height</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">50</span></code></p></td>
+<td class="text-left"><p>Base height of a track, in pixels, before the visibility factor.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
+<td class="text-left"><p>Prepended to every id (see <a class="reference internal" href="#track-and-view-ids"><span class="xref myst">Track and view ids</span></a>). Use different prefixes to draw the same hub twice in one spec.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">visibility_scale</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">{&quot;dense&quot;:</span> <span class="pre">1.0,</span> <span class="pre">&quot;full&quot;:</span> <span class="pre">1.5}</span></code></p></td>
+<td class="text-left"><p>Height factor for each visibility. Visibilities not listed, such as <code class="docutils literal notranslate"><span class="pre">&quot;pack&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;squish&quot;</span></code>, use 1.0. <code class="docutils literal notranslate"><span class="pre">&quot;hide&quot;</span></code> can’t be listed.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">scale_multiwig_height</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+<td class="text-left"><p>Also apply <code class="docutils literal notranslate"><span class="pre">visibility_scale</span></code> to multiWig views. By default they use the base height.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">default_visibility</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;dense&quot;</span></code></p></td>
+<td class="text-left"><p>Visibility for a stanza with no <code class="docutils literal notranslate"><span class="pre">visibility</span></code> field.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">x_axis</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code></p></td>
+<td class="text-left"><p>Where each track draws its genomic axis: <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;top&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;bottom&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">url_check</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">&quot;skip&quot;</span></code></p></td>
+<td class="text-left"><p>What to do when a data URL can’t be streamed: <code class="docutils literal notranslate"><span class="pre">&quot;skip&quot;</span></code> leaves the track out and reports it; <code class="docutils literal notranslate"><span class="pre">&quot;error&quot;</span></code> raises <code class="docutils literal notranslate"><span class="pre">TrackUrlError</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">colorblind</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+<td class="text-left"><p>Use the colorblind palette and the <code class="docutils literal notranslate"><span class="pre">&quot;cividis&quot;</span></code> Hi-C color scale (see <a class="reference internal" href="#colors"><span class="xref myst">Colors</span></a>).</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">palette</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td class="text-left"><p>Your own track colors, used in place of the hub’s (see <a class="reference internal" href="#colors"><span class="xref myst">Colors</span></a>).</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">hic_colorscale</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td class="text-left"><p>HiGlass color scale for Hi-C tracks (one of <code class="docutils literal notranslate"><span class="pre">HIC_COLORSCALES</span></code>). <code class="docutils literal notranslate"><span class="pre">None</span></code> means <code class="docutils literal notranslate"><span class="pre">&quot;cividis&quot;</span></code> in colorblind mode and <code class="docutils literal notranslate"><span class="pre">&quot;bupu&quot;</span></code> otherwise.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">hic_highlight</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">(chromosome,</span> <span class="pre">start,</span> <span class="pre">end)</span></code> to mark with a box on every Hi-C matrix (see <a class="reference internal" href="#hi-c-tracks"><span class="xref myst">Hi-C tracks</span></a>).</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">builders</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
+<td class="text-left"><p>Your own <code class="docutils literal notranslate"><span class="pre">TrackSpec</span></code> subclass for a track type (see <a class="reference internal" href="#track-type-policy"><span class="xref myst">Track type policy</span></a>).</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">refuse</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
+<td class="text-left"><p>Track types to leave out, each with a reason (see <a class="reference internal" href="#track-type-policy"><span class="xref myst">Track type policy</span></a>).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A track with <code class="docutils literal notranslate"><span class="pre">visibility</span> <span class="pre">hide</span></code> is always left out.</p>
+</section>
+<section id="skipped-tracks">
+<h2>Skipped tracks<a class="headerlink" href="#skipped-tracks" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">build_tracks()</span></code> never drops a track silently. Each track it leaves out is logged as a warning on the <code class="docutils literal notranslate"><span class="pre">hub2gos</span></code> logger and listed in <code class="docutils literal notranslate"><span class="pre">result.skipped</span></code> as a <code class="docutils literal notranslate"><span class="pre">SkippedTrack</span></code>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Field</p></th>
+<th class="head text-left"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">track</span></code></p></td>
+<td class="text-left"><p>The stanza’s <code class="docutils literal notranslate"><span class="pre">track</span></code> name.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">label</span></code></p></td>
+<td class="text-left"><p>The stanza’s <code class="docutils literal notranslate"><span class="pre">shortLabel</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
+<td class="text-left"><p>The stanza’s <code class="docutils literal notranslate"><span class="pre">type</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">reason</span></code></p></td>
+<td class="text-left"><p>A reason code (below).</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">message</span></code></p></td>
+<td class="text-left"><p>A sentence for the hub’s author, saying what was skipped and why.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
+<td class="text-left"><p>For a multiWig member, the container’s <code class="docutils literal notranslate"><span class="pre">track</span></code> name; otherwise <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">skipped.to_dict()</span></code> gives a plain dict, for example to send in a JSON response.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Reason code</p></th>
+<th class="head text-left"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">url_check</span></code></p></td>
+<td class="text-left"><p>The data URL can’t be streamed by Gosling: it isn’t an absolute <code class="docutils literal notranslate"><span class="pre">http(s)://</span></code> URL, or it doesn’t end with the suffix the track type needs. The hub’s author should fix the URL.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">refused_type</span></code></p></td>
+<td class="text-left"><p>The track type is listed in <code class="docutils literal notranslate"><span class="pre">RenderOptions.refuse</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">unsupported_type</span></code></p></td>
+<td class="text-left"><p>hub2gos has no builder for the track type.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">empty_container</span></code></p></td>
+<td class="text-left"><p>A multiWig container with no bigWig tracks that could be drawn.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each code is also a constant in <code class="docutils literal notranslate"><span class="pre">hub2gos.options</span></code>: <code class="docutils literal notranslate"><span class="pre">SKIP_URL_CHECK</span></code>, <code class="docutils literal notranslate"><span class="pre">SKIP_REFUSED_TYPE</span></code>, <code class="docutils literal notranslate"><span class="pre">SKIP_UNSUPPORTED_TYPE</span></code> and <code class="docutils literal notranslate"><span class="pre">SKIP_EMPTY_CONTAINER</span></code>.</p>
+<p>Tracks hidden with <code class="docutils literal notranslate"><span class="pre">visibility</span> <span class="pre">hide</span></code> are left out on purpose and aren’t reported. Their URLs aren’t checked. The exception is a multiWig member: members are always checked, even inside a hidden container, so a bad member URL is reported either way.</p>
+<p>In a multiWig container, a member that fails is left out of the overlay and reported with its <code class="docutils literal notranslate"><span class="pre">parent</span></code>. The first member left keeps the y-axis. If no members are left, the container is dropped and reported as <code class="docutils literal notranslate"><span class="pre">empty_container</span></code>, and the rest of the spec is still built.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">url_check=&quot;error&quot;</span></code>, the first bad URL raises <code class="docutils literal notranslate"><span class="pre">TrackUrlError</span></code> instead.</p>
+<p>The URL check looks only at the URL’s text. hub2gos never fetches the data files, so a URL that passes can still point at a missing file; view the spec to confirm the data loads.</p>
+</section>
+<section id="colors">
+<h2>Colors<a class="headerlink" href="#colors" title="Link to this heading">#</a></h2>
+<p>Each track uses its stanza’s <code class="docutils literal notranslate"><span class="pre">color</span></code>. The parser turns a UCSC color such as <code class="docutils literal notranslate"><span class="pre">255,0,0</span></code> into <code class="docutils literal notranslate"><span class="pre">rgb(255,0,0)</span></code>. A stanza with no color is drawn orange. A palette replaces those colors:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">RenderOptions(colorblind=True)</span></code> uses <code class="docutils literal notranslate"><span class="pre">COLORBLIND_PALETTE</span></code>, colorcet’s 256-color <code class="docutils literal notranslate"><span class="pre">glasbey_cool</span></code> palette, which avoids red-green pairs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RenderOptions(palette=[...])</span></code> uses your own colors. It takes precedence over the colorblind palette, but <code class="docutils literal notranslate"><span class="pre">colorblind=True</span></code> still sets the Hi-C color scale.</p></li>
+</ul>
+<p>Palette colors go to tracks in hub order and repeat if there are more tracks than colors. Every track of a supported type that isn’t refused takes the next color, multiWig members included, even when the track is hidden or fails its URL check. Hi-C tracks take no color, because they are drawn with a color scale; neither do refused or unsupported tracks. So the colors depend only on the hub. Two panels drawn from the same hub with different widths or prefixes get the same colors, and fixing or un-hiding one track doesn’t change the others.</p>
+</section>
+<section id="track-type-policy">
+<h2>Track type policy<a class="headerlink" href="#track-type-policy" title="Link to this heading">#</a></h2>
+<p>An application can decide which track types to draw and how, without changing hub2gos.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hub2gos</span><span class="w"> </span><span class="kn">import</span> <span class="n">RenderOptions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hub2gos.components</span><span class="w"> </span><span class="kn">import</span> <span class="n">VcfSpec</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyVcfSpec</span><span class="p">(</span><span class="n">VcfSpec</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_encoding</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">is_child</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="n">track</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">get_encoding</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">is_child</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">track</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">opacity</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+
+<span class="n">options</span> <span class="o">=</span> <span class="n">RenderOptions</span><span class="p">(</span>
+    <span class="n">builders</span><span class="o">=</span><span class="p">{</span><span class="s2">"vcfTabix"</span><span class="p">:</span> <span class="n">MyVcfSpec</span><span class="p">},</span>
+    <span class="n">refuse</span><span class="o">=</span><span class="p">{</span><span class="s2">"bam"</span><span class="p">:</span> <span class="s2">"BAM tracks are too resource-intensive. Use BigWig or BigBed instead."</span><span class="p">},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">builders</span></code> maps a track type to a <code class="docutils literal notranslate"><span class="pre">TrackSpec</span></code> subclass. It is merged over the built-in map, so it can also add a type. A builder takes the same constructor arguments as <code class="docutils literal notranslate"><span class="pre">TrackSpec</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">refuse</span></code> maps a track type to a reason. Those tracks are left out and reported as <code class="docutils literal notranslate"><span class="pre">refused_type</span></code>, with the message <code class="docutils literal notranslate"><span class="pre">Track</span> <span class="pre">'&lt;name&gt;'</span> <span class="pre">(&lt;type&gt;)</span> <span class="pre">was</span> <span class="pre">skipped:</span> <span class="pre">&lt;reason&gt;</span></code>. The reason is shown as written, so it can be shown to users. Refusal wins over <code class="docutils literal notranslate"><span class="pre">builders</span></code>.</p></li>
+</ul>
+<p>To reject a type when a hub is uploaded, before anything is drawn, validate with the list of types you accept:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hub2gos.parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_track_contents</span>
+
+<span class="n">validate_track_contents</span><span class="p">(</span><span class="n">stanzas</span><span class="p">,</span> <span class="n">allowed_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"bigWig"</span><span class="p">,</span> <span class="s2">"bigBed"</span><span class="p">,</span> <span class="s2">"bigInteract"</span><span class="p">,</span> <span class="s2">"hic"</span><span class="p">,</span> <span class="s2">"vcfTabix"</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="hi-c-tracks">
+<h2>Hi-C tracks<a class="headerlink" href="#hi-c-tracks" title="Link to this heading">#</a></h2>
+<p>Each Hi-C track is drawn in its own square view, <code class="docutils literal notranslate"><span class="pre">width</span></code> pixels on each side, with id <code class="docutils literal notranslate"><span class="pre">{prefix}view-{track}</span></code>. The matrix inside has id <code class="docutils literal notranslate"><span class="pre">{prefix}track-{track}</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">RenderOptions(hic_highlight=(&quot;chr7&quot;,</span> <span class="pre">100000,</span> <span class="pre">200000))</span></code> draws a translucent yellow box over that region on both axes of every Hi-C matrix, for example around the gene being viewed. The chromosome name must match the hub’s exactly (<code class="docutils literal notranslate"><span class="pre">chr7</span></code> and <code class="docutils literal notranslate"><span class="pre">7</span></code> are different), and the positions must be whole numbers with <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">start</span> <span class="pre">&lt;</span> <span class="pre">end</span></code>. The box is a track with id <code class="docutils literal notranslate"><span class="pre">{prefix}highlight-{track}</span></code>. Its look is set by <code class="docutils literal notranslate"><span class="pre">HIC_HIGHLIGHT_COLOR</span></code>, <code class="docutils literal notranslate"><span class="pre">HIC_HIGHLIGHT_OPACITY</span></code> and <code class="docutils literal notranslate"><span class="pre">HIC_HIGHLIGHT_STROKE_WIDTH</span></code> in <code class="docutils literal notranslate"><span class="pre">hub2gos.containers</span></code>.</p>
+</section>
+<section id="track-and-view-ids">
+<h2>Track and view ids<a class="headerlink" href="#track-and-view-ids" title="Link to this heading">#</a></h2>
+<p>Ids are stable, so you can find a node in the spec (for example with <code class="docutils literal notranslate"><span class="pre">hub2gos.utils.find_node_by_id</span></code>) or link to it.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Node</p></th>
+<th class="head text-left"><p>Id</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>A track, including a multiWig member</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">{prefix}track-{track}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>A multiWig view</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">{prefix}view-{track}</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>A Hi-C view</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">{prefix}view-{track}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>A Hi-C highlight box</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">{prefix}highlight-{track}</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">{track}</span></code> is the stanza’s <code class="docutils literal notranslate"><span class="pre">track</span></code> name. The parsers reject a stanza without one; for a dict you build yourself with no <code class="docutils literal notranslate"><span class="pre">track</span></code>, the <code class="docutils literal notranslate"><span class="pre">shortLabel</span></code> is used as written.</p>
+</section>
+<section id="hub-extension-fields">
+<h2>Hub extension fields<a class="headerlink" href="#hub-extension-fields" title="Link to this heading">#</a></h2>
+<p>hub2gos reads extra stanza fields that start with <code class="docutils literal notranslate"><span class="pre">gos_</span></code>. The UCSC Genome Browser ignores them, so a hub with them still works there.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Field</p></th>
+<th class="head text-left"><p>Track types</p></th>
+<th class="head text-left"><p>What it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gos_url</span></code></p></td>
+<td class="text-left"><p>Any</p></td>
+<td class="text-left"><p>The URL Gosling reads instead of <code class="docutils literal notranslate"><span class="pre">bigDataUrl</span></code>. Use it for formats Gosling can’t read directly: a bgzipped, tabix-indexed <code class="docutils literal notranslate"><span class="pre">.bed.gz</span></code> for a bigBed track, or a HiGlass tileset for bigInteract and Hi-C tracks. Relative <code class="docutils literal notranslate"><span class="pre">gos_url</span></code> values are not resolved, so write an absolute URL.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">gos_flip</span></code></p></td>
+<td class="text-left"><p>bigInteract</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">on</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code> or <code class="docutils literal notranslate"><span class="pre">1</span></code> draws the arcs downward.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Every <code class="docutils literal notranslate"><span class="pre">gos_*</span></code> field reaches the track’s spec as <code class="docutils literal notranslate"><span class="pre">spec.gos_options</span></code>, so a custom builder can read fields of its own.</p>
+</section>
+<section id="logging">
+<h2>Logging<a class="headerlink" href="#logging" title="Link to this heading">#</a></h2>
+<p>hub2gos logs through the standard <code class="docutils literal notranslate"><span class="pre">logging</span></code> module, under the <code class="docutils literal notranslate"><span class="pre">hub2gos</span></code> logger, and never prints. By default the messages are discarded. To see them, configure logging in your own code:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Skipped tracks are logged as warnings. Hidden tracks and the tracks being created are logged at info level.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Welcome to hub2gos documentation!</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="changelog.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Changelog</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loading-a-hub">Loading a hub</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-a-spec">Building a spec</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rendering-options">Rendering options</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#skipped-tracks">Skipped tracks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#colors">Colors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#track-type-policy">Track type policy</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hi-c-tracks">Hi-C tracks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#track-and-view-ids">Track and view ids</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub-extension-fields">Hub extension fields</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#logging">Logging</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/user_guide.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, Shaun Adkins.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
