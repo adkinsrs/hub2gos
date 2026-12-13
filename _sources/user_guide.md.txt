@@ -65,7 +65,7 @@ Pass a `RenderOptions` to either function. Every field is optional, and the obje
 | `url_check` | `"skip"` | What to do when a data URL can't be streamed: `"skip"` leaves the track out and reports it; `"error"` raises `TrackUrlError`. |
 | `colorblind` | `False` | Use the colorblind palette and the `"cividis"` Hi-C color scale (see [Colors](#colors)). |
 | `palette` | `None` | Your own track colors, used in place of the hub's (see [Colors](#colors)). |
-| `hic_colorscale` | `None` | HiGlass color scale for Hi-C tracks (one of `HIC_COLORSCALES`). `None` means `"cividis"` in colorblind mode and `"bupu"` otherwise. |
+| `hic_colorscale` | `None` | HiGlass color scale for Hi-C tracks: `"viridis"`, `"grey"`, `"warm"`, `"spectral"`, `"cividis"`, `"bupu"`, `"rdbu"`, `"hot"` or `"pink"` (`HIC_COLORSCALES` in `hub2gos.components`). `None` means `"cividis"` in colorblind mode and `"bupu"` otherwise. |
 | `hic_highlight` | `None` | `(chromosome, start, end)` to mark with a box on every Hi-C matrix (see [Hi-C tracks](#hi-c-tracks)). |
 | `builders` | `{}` | Your own `TrackSpec` subclass for a track type (see [Track type policy](#track-type-policy)). |
 | `refuse` | `{}` | Track types to leave out, each with a reason (see [Track type policy](#track-type-policy)). |
