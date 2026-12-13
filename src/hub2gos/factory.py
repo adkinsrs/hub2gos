@@ -1,11 +1,10 @@
 """
-Takes an existing UCSC Trackhub track stanza and returns the appropriate Gosling Track or View Spec subclass instance.
+Takes an existing UCSC Trackhub track stanza and returns the appropriate TrackSpec subclass instance.
 """
 
 import logging
 
 from .components import DEFAULT_STANZA_VISIBILITY, BamSpec, BigWigSpec, BedSpec, BigInteractSpec, VcfSpec, HiCSpec
-from .containers import MultiWigSpec
 
 logger = logging.getLogger(__name__)
 
@@ -18,11 +17,6 @@ TRACK_TYPE_MAP = {
     "bigInteract": BigInteractSpec,
     "vcfTabix": VcfSpec,
     "hic": HiCSpec,
-}
-
-#: The container class name for each UCSC container type.
-VIEW_TYPE_MAP = {
-    "multiWig": "MultiWigSpec",
 }
 
 class TrackSpecFactory:
@@ -66,22 +60,3 @@ class TrackSpecFactory:
             gos_options=gos_options,
             **options,
         )
-
-class ViewSpecFactory:
-    """
-    Factory class to create Gosling ViewSpec instances based on UCSC Trackhub view stanzas.
-    """
-
-    @staticmethod
-    def create_view(stanza: dict) -> getattr:
-        """
-        Create a Gosling ViewSpec instance based on the provided UCSC Trackhub view stanza.
-        """
-        view_type = stanza.get("container")
-        if view_type == "multiWig":
-            return MultiWigSpec(
-                title=stanza.get("shortLabel") or stanza.get("longLabel") or "MultiWig View",
-                ident=stanza.get("track"),
-                visibility=stanza.get("visibility", "dense")
-            )
-        return None
