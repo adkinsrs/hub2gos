@@ -414,7 +414,8 @@ class VcfSpec(TrackSpec):
     """
     This class is a work in progress and may not be fully functional.
 
-    Represents a Gosling Track specification for VCF (Variant Call Format) files.  The file must be gzipped
+    Represents a Gosling Track specification for VCF (Variant Call Format) files, drawn as one row of points
+    at each variant's position. The file must be gzipped
     An index file is required for this track type and is assumed to be located at the same URL with a BGZF-formatted .tbi extension.
     """
 
@@ -434,18 +435,20 @@ class VcfSpec(TrackSpec):
             gos.Track: A Gosling Track object representing the track encoding.
         """
         vcf_data = gos.VcfData(type="vcf", url=self.data_url, indexUrl=f"{self.data_url}.tbi")
+        # Gosling's VCF data source gives each variant a "POS" (plus "REF", "ALT", "MUTTYPE", ...);
+        # it has no "start", "end" or "value" fields. Variants are drawn as a row of points.
         track = (
             gos.Track(data=vcf_data)
-            .mark_area()
+            .mark_point()
             .encode(
                 color=gos.Color(value=self.color),
                 tooltip=[
-                    gos.Tooltip(field="position", type="genomic", alt="Position"),
-                    gos.Tooltip(field="value", type="quantitative", alt="Peak value", format=".2"),
+                    gos.Tooltip(field="POS", type="genomic", alt="Position"),
+                    gos.Tooltip(field="REF", type="nominal", alt="Reference"),
+                    gos.Tooltip(field="ALT", type="nominal", alt="Alternate"),
+                    gos.Tooltip(field="MUTTYPE", type="nominal", alt="Mutation type"),
                 ],
-                x=gos.X(field="start", type="genomic", axis=self.x_axis),
-                xe=gos.X(field="end", type="genomic"),
-                y=gos.Y(field="value", type="quantitative", axis="right", aggregate="count"),
+                x=gos.X(field="POS", type="genomic", axis=self.x_axis),
             )
             .properties(
                 width=width,

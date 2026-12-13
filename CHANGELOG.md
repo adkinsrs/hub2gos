@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- VCF tracks were a copy of the BigWig encoding and used fields the Gosling VCF data source doesn't have ("start", "end", "value"). They are now drawn as points at each variant's "POS", with a tooltip showing the position, REF, ALT and mutation type.
 - `fetch_trackdb_path` reads whole genomes.txt stanzas: `trackDb` no longer has to be the line right after `genome`, and an assembly name only matches exactly (asking for "mm1" no longer matches "mm10"). Ported from gEAR.
 
 ## [0.3.0]

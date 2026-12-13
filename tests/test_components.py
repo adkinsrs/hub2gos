@@ -305,6 +305,41 @@ class TestVcfSpec:
 
 
 # ---------------------------------------------------------------------------
+# VcfSpec encoding (regression)
+# ---------------------------------------------------------------------------
+
+class TestVcfSpecEncoding:
+    """Regression: the VCF track was a copy of the BigWig encoding.
+
+    Gosling's VCF data source has no "start", "end", "position" or "value" fields.
+    It gives each variant a "POS" (plus "POSEND", "REF", "ALT", "MUTTYPE", ...).
+    """
+
+    @pytest.fixture
+    def encoding(self):
+        spec = VcfSpec(data_url="https://example.com/test.vcf.gz", ident="vcf1")
+        return spec.get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT).to_dict()
+
+    def test_mark_is_point(self, encoding):
+        """Regression: variants are drawn as points, not as an area."""
+        assert encoding["mark"] == "point"
+
+    def test_x_uses_pos_field(self, encoding):
+        """Regression: x is the variant position ("POS")."""
+        assert encoding["x"]["field"] == "POS"
+        assert encoding["x"]["type"] == "genomic"
+
+    def test_no_fields_that_vcf_data_lacks(self, encoding):
+        """Regression: no encoding refers to a field the VCF data source does not produce."""
+        used = {
+            channel["field"]
+            for channel in [encoding.get(key) for key in ("x", "xe", "y", "color")]
+            if isinstance(channel, dict) and "field" in channel
+        }
+        assert used.isdisjoint({"start", "end", "position", "value"})
+
+
+# ---------------------------------------------------------------------------
 # x-axis option
 # ---------------------------------------------------------------------------
 
