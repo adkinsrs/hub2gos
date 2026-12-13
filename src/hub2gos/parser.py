@@ -13,6 +13,8 @@ import socket
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
+from .exceptions import HubValidationError
+
 logger = logging.getLogger(__name__)
 
 # TODO: Move to a constants file since this has common stuff to the factory module.
@@ -81,8 +83,10 @@ def _normalize_track_dict(track: dict, resolve_urls: bool = False, trackdb_url: 
             normalized[key] = track[key]
 
     if "track" not in normalized:
-        logger.warning(f"Track stanza is missing 'track' field. Skipping track: {track}")
-        raise ValueError("Track stanza is missing required 'track' field")
+        raise HubValidationError(
+            f"One of the track stanzas in your hub is missing the required 'track' field: {track}. "
+            "Please add a track name and try again."
+        )
 
     # Normalize color format to rgb()
     if "color" in normalized and not normalized["color"].startswith("rgb("):
@@ -260,7 +264,8 @@ def load_hub(hub_path: str, assembly: str | None = None) -> list[dict]:
         list[dict]: List of parsed track stanza dictionaries ready for compilation.
 
     Raises:
-        ValueError: If assembly is missing in standard mode or parsing fails.
+        HubValidationError: If the hub or its track stanzas fail validation.
+        ValueError: If assembly is missing in standard mode, or the assembly is not in genomes.txt.
         FileNotFoundError: If required files are not found.
     """
     # TODO: detect remote vs local and fetch accordingly
@@ -274,13 +279,11 @@ def load_hub(hub_path: str, assembly: str | None = None) -> list[dict]:
 
     logger.debug(f"Parsed hub.json: {hub_json}")
 
-    if not validate_hub_contents(hub_json):
-        raise ValueError("Invalid hub.txt contents or track stanzas.")
+    validate_hub_contents(hub_json)
 
     if hub_json.get("useOneFile", "") == "on":
-        if validate_track_contents(stanzas):
-            return stanzas
-        raise ValueError("Invalid track stanzas in useOneFile mode.")
+        validate_track_contents(stanzas)
+        return stanzas
 
     # Traditional mode
     hub_dir = _get_parent(hub_path, is_url)
@@ -302,12 +305,11 @@ def load_hub(hub_path: str, assembly: str | None = None) -> list[dict]:
 
     try:
         stanzas = parse_tracks_from_trackdb(trackdb_contents, trackdb_file)
-    except ValueError as e:
-        raise ValueError(f"Failed to parse trackDb from {trackdb_file}: {str(e)}") from e
+    except HubValidationError as e:
+        raise HubValidationError(f"Failed to parse trackDb from {trackdb_file}: {str(e)}") from e
 
-    if validate_track_contents(stanzas):
-        return stanzas
-    raise ValueError("Invalid track stanzas in trackDb.txt.")
+    validate_track_contents(stanzas)
+    return stanzas
 
 def parse_tracks_from_trackdb(trackdb_txt: str, trackdb_url: str) -> list[dict]:
     """
@@ -383,37 +385,41 @@ def parse_hub_from_file(hub_txt: str) -> tuple[dict, list[dict]]:
 
     return hub_json, track_list
 
-def validate_hub_contents(hub_json: dict) -> bool:
+def validate_hub_contents(hub_json: dict) -> None:
     """
-    Validate the contents of a UCSC Trackhub hub.txt file and its track stanzas.
+    Validate the metadata of a UCSC Trackhub hub.txt file.
 
     Args:
         hub_json (dict): Dictionary containing hub metadata.
 
-    Returns:
-        bool: True if the hub contents are valid, False otherwise.
+    Raises:
+        HubValidationError: With a message for the hub's author if validation fails.
     """
 
     required_hub_fields = ["hub", "shortLabel", "longLabel", "email"]
     exclusive_fields = ["genome", "genomesFile"]
     for field in required_hub_fields:
         if field not in hub_json:
-            logger.error(f"Missing required field '{field}' in hub.txt content.")
-            return False
-    # Must have one of the exclusive fields (bigDataUrl for data tracks, container for container tracks)
+            raise HubValidationError(
+                f"Your hub is missing the required '{field}' field. Please add it and try again."
+            )
     if not any(field in hub_json for field in exclusive_fields):
-        logger.error(f"Hub must have either 'genome' or 'genomesFile' field.")
-        return False
-    return True
+        raise HubValidationError(
+            "Your hub must have either a 'genome' field (useOneFile mode) or a 'genomesFile' field. "
+            "Please add one and try again."
+        )
 
-def validate_track_contents(track_stanzas: list) -> bool:
+def validate_track_contents(track_stanzas: list) -> None:
     """
     Validate the contents of track stanzas parsed from a UCSC Trackhub.
 
+    A null "container" or "parent" value is removed from its stanza.
+
     Args:
         track_stanzas (list): List of dictionaries, each representing a track stanza.
-    Returns:
-        bool: True if all track stanzas are valid, False otherwise.
+
+    Raises:
+        HubValidationError: With a message for the hub's author naming the track and the problem.
     """
 
     for track in track_stanzas:
@@ -424,25 +430,33 @@ def validate_track_contents(track_stanzas: list) -> bool:
                 if field == "visibility" and "parent" in track:
                     # If the track has a parent, visibility is optional and can be inherited
                     continue
-                logger.error(f"Missing required field '{field}' in track stanza.")
-                return False
+                raise HubValidationError(
+                    f"One of your tracks is missing the required '{field}' field: {track}. "
+                    "Please add it and try again."
+                )
         # Must have one of the exclusive fields (bigDataUrl for data tracks, container for container tracks)
         if not any(field in track for field in exclusive_track_fields):
-            logger.error(f"Track '{track['track']}' must have either 'bigDataUrl' or 'container' field.")
-            return False
+            raise HubValidationError(
+                f"Track '{track['track']}' must have either a 'bigDataUrl' (for a data track) or "
+                "a 'container' field (for a grouping track). Please add one and try again."
+            )
         if track["type"] not in VALID_TYPES:
-            logger.error(f"Invalid track type '{track['type']}'.")
-            return False
+            raise HubValidationError(
+                f"Track '{track['track']}' has an unsupported type '{track['type']}'. Supported "
+                f"types are: {', '.join(VALID_TYPES)}. Please correct the track type and try again."
+            )
 
         # Currently we only support container type "multiwig", which is for grouping bigWig tracks.
         if "container" in track:
             # Remove container if it's null to avoid confusion
             if track["container"] is None:
                 track.pop("container")
-            else:
-                if track["container"] not in VALID_CONTAINER_TYPES:
-                    logger.error(f"Invalid container type '{track['container']}' in track '{track['track']}'.")
-                    return False
+            elif track["container"] not in VALID_CONTAINER_TYPES:
+                raise HubValidationError(
+                    f"Track '{track['track']}' has an unsupported container type "
+                    f"'{track['container']}'. Supported container types are: "
+                    f"{', '.join(VALID_CONTAINER_TYPES)}. Please correct it and try again."
+                )
 
         # If "parent" is in track, ensure the referenced parent track exists and is a container
         if "parent" in track:
@@ -453,9 +467,13 @@ def validate_track_contents(track_stanzas: list) -> bool:
             else:
                 parent_track = next((t for t in track_stanzas if t.get("track") == parent_name), None)
                 if not parent_track:
-                    logger.error(f"Track '{track['track']}' references non-existent parent '{parent_name}'.")
-                    return False
+                    raise HubValidationError(
+                        f"Track '{track['track']}' references a parent track '{parent_name}' that "
+                        "doesn't exist in this hub. Please check the 'parent' field and try again."
+                    )
                 if "container" not in parent_track or parent_track["container"] not in VALID_CONTAINER_TYPES:
-                    logger.error(f"Track '{track['track']}' references parent '{parent_name}' which is not a valid container.")
-                    return False
-    return True
+                    raise HubValidationError(
+                        f"Track '{track['track']}' references parent '{parent_name}', but that "
+                        "track isn't a valid container track. Please check the 'parent' field and "
+                        "try again."
+                    )

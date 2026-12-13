@@ -16,6 +16,7 @@ from hub2gos.parser import (
     validate_track_contents,
     fetch_trackdb_path
 )
+from hub2gos.exceptions import HubValidationError
 
 DATA_DIR = Path(__file__).parent / "data"
 DATA_URL = "https://raw.githubusercontent.com/adkinsrs/hub2gos/refs/heads/main/tests/data"  # Not currently used. MagicMock is used instead
@@ -67,11 +68,22 @@ class TestValidateHubContents:
         }
 
     def test_valid_contents(self, valid_hub_json):
-        assert validate_hub_contents(valid_hub_json) is True
+        assert validate_hub_contents(valid_hub_json) is None
 
     def test_invalid_missing_hub_field(self):
         hub_json = {"shortLabel": "Test"} # Missing "hub", "genome", etc.
-        assert validate_hub_contents(hub_json) is False
+        with pytest.raises(HubValidationError, match="'hub'"):
+            validate_hub_contents(hub_json)
+
+    def test_missing_genome_and_genomes_file(self, valid_hub_json):
+        valid_hub_json.pop("genome")
+        with pytest.raises(HubValidationError, match="genomesFile"):
+            validate_hub_contents(valid_hub_json)
+
+    def test_error_is_a_value_error(self):
+        # Callers that already catch ValueError keep working.
+        with pytest.raises(ValueError):
+            validate_hub_contents({})
 
 class TestValidateTrackContents:
 
@@ -85,21 +97,41 @@ class TestValidateTrackContents:
         ]
 
     def test_valid_contents(self, valid_track_stanzas):
-        assert validate_track_contents(valid_track_stanzas) is True
+        assert validate_track_contents(valid_track_stanzas) is None
 
     def test_invalid_missing_data_url_or_container(self):
         track_stanzas = [{
             "track": "t1", "type": "bigWig", "shortLabel": "t1",
             "longLabel": "t1", "visibility": "dense"
         }]
-        assert validate_track_contents(track_stanzas) is False
+        with pytest.raises(HubValidationError, match="'t1'.*bigDataUrl"):
+            validate_track_contents(track_stanzas)
 
     def test_invalid_unsupported_track_type(self):
         track_stanzas = [{
             "track": "t1", "type": "unsupportedType", "shortLabel": "t1",
             "longLabel": "t1", "visibility": "dense", "bigDataUrl": "url"
         }]
-        assert validate_track_contents(track_stanzas) is False
+        with pytest.raises(HubValidationError, match="unsupportedType"):
+            validate_track_contents(track_stanzas)
+
+    def test_missing_required_field_names_the_field(self):
+        track_stanzas = [{
+            "track": "t1", "type": "bigWig", "longLabel": "t1",
+            "visibility": "dense", "bigDataUrl": "url"
+        }]
+        with pytest.raises(HubValidationError, match="'shortLabel'"):
+            validate_track_contents(track_stanzas)
+
+    def test_parent_must_exist(self, valid_track_stanzas):
+        valid_track_stanzas[0]["parent"] = "missing_parent"
+        with pytest.raises(HubValidationError, match="missing_parent"):
+            validate_track_contents(valid_track_stanzas)
+
+    def test_parent_must_be_a_container(self, valid_track_stanzas):
+        valid_track_stanzas[1]["parent"] = "t1"
+        with pytest.raises(HubValidationError, match="container"):
+            validate_track_contents(valid_track_stanzas)
 
 
 class TestIsSafePublicHttpUrl:
