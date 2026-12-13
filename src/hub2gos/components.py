@@ -12,32 +12,37 @@ from .exceptions import TrackUrlError
 
 logger = logging.getLogger(__name__)
 
-# Layout defaults
+#: Default width of every track and view, in pixels.
 TRACK_DEFAULT_WIDTH = 1180
+#: Default base height of a track, in pixels, before the visibility factor.
 TRACK_DEFAULT_HEIGHT = 50
 
-# Track height is the base height times this factor for the track's visibility. Visibilities that
-# aren't listed (e.g. UCSC's "pack" or "squish") use 1.0. "hide" always leaves the track out.
+#: Track height is the base height times this factor for the track's visibility. Visibilities that
+#: aren't listed (e.g. UCSC's "pack" or "squish") use 1.0. "hide" always leaves the track out.
 DEFAULT_VISIBILITY_SCALE = {"dense": 1.0, "full": 1.5}
 
-# UCSC visibility values. A stanza without one is drawn as DEFAULT_STANZA_VISIBILITY.
+#: UCSC visibility values.
 VALID_VISIBILITIES = ("hide", "dense", "squish", "pack", "full")
+#: Visibility of a stanza with no ``visibility`` field.
 DEFAULT_STANZA_VISIBILITY = "dense"
 
-# Color scales HiGlass accepts for matrix tracks (others will not render).
+#: Color scales HiGlass accepts for matrix tracks (others will not render).
 HIC_COLORSCALES = ("viridis", "grey", "warm", "spectral", "cividis", "bupu", "rdbu", "hot", "pink")
+#: Color scale for Hi-C tracks when none is chosen and colorblind mode is off.
 DEFAULT_HIC_COLORSCALE = "bupu"
 
-# Where the genomic x-axis is drawn on each track. "none" suits stacked tracks that share one axis.
+#: Where the genomic x-axis is drawn on each track. "none" suits stacked tracks that share one axis.
 VALID_X_AXES = ("none", "top", "bottom")
+#: Default x-axis placement.
 DEFAULT_X_AXIS = "none"
 
-# What to do when a data URL fails the check in TrackSpec.check_url():
-# "skip" logs a warning and leaves the track out, "error" raises TrackUrlError.
+#: What to do when a data URL fails the check in TrackSpec.check_url():
+#: "skip" logs a warning and leaves the track out, "error" raises TrackUrlError.
 VALID_URL_CHECKS = ("skip", "error")
+#: Default URL check mode.
 DEFAULT_URL_CHECK = "skip"
 
-# Values of a gos_* hub field that count as "on".
+#: Values of a gos_* hub field that count as "on".
 TRUTHY_VALUES = ("true", "yes", "1", "on")
 
 

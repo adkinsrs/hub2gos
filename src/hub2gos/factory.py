@@ -9,6 +9,8 @@ from .containers import MultiWigSpec
 
 logger = logging.getLogger(__name__)
 
+#: The built-in track spec class for each UCSC track type. Callers change it through
+#: RenderOptions.builders and RenderOptions.refuse, not by editing this dict.
 TRACK_TYPE_MAP = {
     "bam": BamSpec,
     "bigWig": BigWigSpec,
@@ -18,6 +20,7 @@ TRACK_TYPE_MAP = {
     "hic": HiCSpec,
 }
 
+#: The container class name for each UCSC container type.
 VIEW_TYPE_MAP = {
     "multiWig": "MultiWigSpec",
 }

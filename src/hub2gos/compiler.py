@@ -27,11 +27,13 @@ from .utils import parse_position_str
 
 logger = logging.getLogger(__name__)
 
-# colorcet's "glasbey_cool": 256 distinct colors from the blue/green/purple range, avoiding red-green
-# pairs. gEAR uses the same palette (gear.colorblind.CATEGORICAL_PALETTE). Used in order, repeating,
-# when colorblind mode is on.
+#: colorcet's "glasbey_cool": 256 distinct colors from the blue/green/purple range, avoiding red-green
+#: pairs. gEAR uses the same palette (gear.colorblind.CATEGORICAL_PALETTE). Used in order, repeating,
+#: when colorblind mode is on.
+#:
+#: :meta hide-value:
 COLORBLIND_PALETTE = tuple(colorcet.glasbey_cool)
-# Hi-C color scale used when colorblind mode is on.
+#: Hi-C color scale used when colorblind mode is on.
 COLORBLIND_HIC_COLORSCALE = "cividis"
 
 # TODO: Add a linker mark so that all tracks can be zoomable together.

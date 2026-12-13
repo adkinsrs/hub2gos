@@ -11,8 +11,11 @@ from .utils import check_region
 logger = logging.getLogger(__name__)
 
 # How HiCViewSpec draws a highlighted region: a translucent box with a solid outline.
+#: Fill and outline color of the Hi-C highlight box.
 HIC_HIGHLIGHT_COLOR = "yellow"
+#: Opacity of the Hi-C highlight box's fill.
 HIC_HIGHLIGHT_OPACITY = 0.2
+#: Width of the Hi-C highlight box's outline, in pixels.
 HIC_HIGHLIGHT_STROKE_WIDTH = 4
 
 class ViewSpec:
