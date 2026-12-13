@@ -65,6 +65,8 @@ gEAR and other users import these: `load_hub`, `parse_hub_from_file`, `parse_tra
 
 - When you add or change a track type, update the "Supported Formats & Compression Matrices" table in `README.md`.
 - When you change CLI flags, update the "CLI Usage" block in `README.md` so it matches `--help`.
+- When you add or change a `RenderOptions` field, a skip reason, a track id pattern, or a `gos_*` field, update `docs/source/user_guide.md`.
+- Check the docs build without warnings: `sphinx-build -b html docs/source <output dir>`.
 - Add entries under an `## [Unreleased]` heading in `CHANGELOG.md` (Keep a Changelog format).
 - The API docs are built by Sphinx autodoc from docstrings (`docs/source`, deployed by `.github/workflows/docs.yml`). Keep docstrings accurate. They are the API reference.
 

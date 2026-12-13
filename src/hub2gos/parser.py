@@ -328,9 +328,10 @@ def parse_tracks_from_trackdb(trackdb_txt: str, trackdb_url: str) -> list[dict]:
 
     Returns:
         list: A list of dictionaries, each representing a track with keys like 'track', 'type',
-              'bigDataUrl', 'shortLabel', 'longLabel', 'color', 'visibility', etc.
+        'bigDataUrl', 'shortLabel', 'longLabel', 'color', 'visibility', etc.
 
-    Example track dict:
+    Example track dict::
+
         {
             "name": "P1HC_ATAC_1",
             "type": "bigWig",

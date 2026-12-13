@@ -41,6 +41,8 @@ for skipped in result.skipped:
     print(skipped.reason, skipped.message)
 ```
 
+The [user guide](https://adkinsrs.github.io/hub2gos/user_guide.html) covers every rendering option, the skipped-track report, colors, Hi-C views, track ids, and the `gos_*` hub fields. The [API reference](https://adkinsrs.github.io/hub2gos/) documents each function and class.
+
 ## Running with Docker
 
 The hub2gos tool can also be run in a Docker container.
@@ -97,7 +99,7 @@ options:
 * **Genomic annotation tracks** hub2gos does not assume or provide genomic annotation tracks to compare to your tracks. If you want to view an annotation, add a track with a BigBed file (with a .bed.gz path for the "gos_url" property + tabix file)
 
 **The Intended Workflow:**
-Use `hub2gos` to generate the initial JSON specification, and then manually adjust the resulting file to tweak colors, configure complex layouts, or refine the visualizations to your exact needs. There is a quick Gosling visualization tool called [quick_viewer.html](./quick_viewer.html) that you can use in a browser... just paste the JSON and click the button.
+Use `hub2gos` to generate the initial JSON specification, and then manually adjust the resulting file to tweak colors, configure complex layouts, or refine the visualizations to your exact needs. There is a quick Gosling visualization tool called [quick_viewer.html](https://github.com/adkinsrs/hub2gos/blob/main/quick_viewer.html) that you can use in a browser... just paste the JSON and click the button.
 
 ## Input Data Specifications & Compression Rules
 
@@ -148,9 +150,13 @@ AI coding assistants have been used in this project. This section says where, so
 * the BigInteract update and the `gos_*` field pass-through;
 * the VCF and `fetch_trackdb_path` fixes;
 * the validation errors;
-* the matching CHANGELOG and README text;
+* `build_tracks()`, `RenderOptions`, and the skipped-track report with reason codes;
+* the track type policy (`builders` and `refuse`) and the `allowed_types` upload check;
+* the size, id prefix, visibility, and Hi-C color scale options;
+* the Hi-C highlight and the colorcet colorblind palette;
+* the matching CHANGELOG, README, and user guide text;
 * the agent instructions in `.claude/`.
 
-The author chose what to port and how it should behave (for example, keeping BAM support and leaving gene highlights to gEAR), and reviewed the changes. Commits written this way carry a `Co-Authored-By: Claude` trailer, so `git log` shows which ones they are. The one exception is the commit that added `.claude/`, which has no trailer.
+The author chose what to port and how it should behave (for example, keeping BAM support while letting gEAR refuse it, and drawing the Hi-C highlight here rather than in gEAR), and reviewed the changes. Commits written this way carry a `Co-Authored-By: Claude` trailer, so `git log` shows which ones they are. The one exception is the commit that added `.claude/`, which has no trailer.
 
 The `.claude/` directory holds the instructions given to the AI agent, including the rules it must follow. For example, a bug fix starts with a failing test, and the spec must match the hub as written.

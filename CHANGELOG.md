@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A user guide on the documentation site (`docs/source/user_guide.md`) covering the Python workflow: loading hubs, `build_tracks` and `compile_track_stanzas`, every `RenderOptions` field, skipped-track reason codes, palette order, track type policy, Hi-C views, track ids, and the `gos_*` hub fields. The API reference now includes `hub2gos.options` and `hub2gos.exceptions`.
 - `HiCViewSpec` container: a square overlay view holding one Hi-C track, with id `{prefix}view-{track}`, so callers can overlay their own tracks (such as a highlighted region) on the matrix.
 - `RenderOptions(hic_highlight=(chromosome, start, end))` draws a translucent yellow box over that region on every Hi-C matrix (for example, around the gene being viewed). `HiCViewSpec` takes the same region as `highlight`. The box is a track with id `{prefix}highlight-{track}`; its look is set by `HIC_HIGHLIGHT_COLOR`, `HIC_HIGHLIGHT_OPACITY` and `HIC_HIGHLIGHT_STROKE_WIDTH`.
 - `HiCSpec` takes a `colorscale` argument (one of `HIC_COLORSCALES`; default "bupu").
