@@ -341,6 +341,18 @@ class TestVcfSpecEncoding:
         assert encoding["x"]["field"] == "POS"
         assert encoding["x"]["type"] == "genomic"
 
+    def test_exact_encoding(self):
+        """gEAR's endpoint tests pin this encoding (TestGoslingVcfTrackFields)."""
+        spec = VcfSpec(data_url="https://example.com/test.vcf.gz", color="rgb(1,2,3)", ident="vcf1")
+        encoding = spec.get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT).to_dict()
+        assert encoding["mark"] == "point"
+        assert encoding["x"] == {"field": "POS", "type": "genomic", "axis": "none"}
+        assert "y" not in encoding
+        assert encoding["color"] == {"value": "rgb(1,2,3)"}
+        assert [(t["field"], t["alt"]) for t in encoding["tooltip"]] == [
+            ("POS", "Position"), ("REF", "Reference"), ("ALT", "Alternate"), ("MUTTYPE", "Mutation type"),
+        ]
+
     def test_no_fields_that_vcf_data_lacks(self, encoding):
         """Regression: no encoding refers to a field the VCF data source does not produce."""
         used = {

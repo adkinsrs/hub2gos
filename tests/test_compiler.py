@@ -280,6 +280,23 @@ class TestBuildTracksSkipReport:
         group = next(t.to_dict() for t in result.tracks if t.to_dict().get("id") == "view-group")
         assert [t["id"] for t in group["tracks"]] == ["track-child1"]
 
+    def test_first_remaining_multiwig_member_keeps_the_y_axis(self, mixed_stanzas):
+        """gEAR's endpoint tests pin this (TestGoslingMultiWigSkippedMembers)."""
+        mixed_stanzas[3]["bigDataUrl"] = "https://example.com/c1.txt"
+        mixed_stanzas.insert(5, _stanza("child3", "bigWig", "https://example.com/c3.bw", parent="group"))
+        result = build_tracks(mixed_stanzas)
+        group = next(t.to_dict() for t in result.tracks if t.to_dict().get("id") == "view-group")
+        assert [(t["id"], t["y"]["axis"]) for t in group["tracks"]] == [
+            ("track-child2", "right"), ("track-child3", "none"),
+        ]
+
+    def test_rest_of_spec_renders_when_a_multiwig_is_dropped(self, mixed_stanzas):
+        mixed_stanzas[3]["bigDataUrl"] = "https://example.com/c1.txt"
+        mixed_stanzas[4]["bigDataUrl"] = "https://example.com/c2.txt"
+        view = compile_track_stanzas(mixed_stanzas)
+        gos.View.from_dict(view.to_dict())
+        assert [v["id"] for v in _views(view)] == ["track-bw1", "view-hic1", "track-bi1"]
+
     def test_multiwig_with_no_drawable_members_is_dropped_and_reported(self, mixed_stanzas):
         mixed_stanzas[3]["bigDataUrl"] = "https://example.com/c1.txt"
         mixed_stanzas[4]["bigDataUrl"] = "https://example.com/c2.txt"
