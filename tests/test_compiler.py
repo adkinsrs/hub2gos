@@ -389,3 +389,66 @@ class TestTrackPolicy:
         options = RenderOptions(refuse=refuse)
         refuse["bigWig"] = "no"
         assert dict(options.refuse) == {"bam": "no"}
+
+
+def _all_ids(node):
+    """Every "id" in a spec dict, depth first."""
+    ids = []
+    if isinstance(node, dict):
+        if "id" in node:
+            ids.append(node["id"])
+        for value in node.values():
+            ids.extend(_all_ids(value))
+    elif isinstance(node, list):
+        for item in node:
+            ids.extend(_all_ids(item))
+    return ids
+
+
+class TestLayoutOptions:
+    def test_width_and_height_reach_tracks_and_views(self, mixed_stanzas):
+        tracks = [t.to_dict() for t in build_tracks(mixed_stanzas, RenderOptions(width=600, height=30)).tracks]
+        bigwig, hic, multiwig, interact = tracks
+        assert (bigwig["width"], bigwig["height"]) == (600, 30)
+        assert (hic["width"], hic["height"]) == (600, 600)
+        assert (multiwig["width"], multiwig["height"]) == (600, 30)
+        assert all(t["width"] == 600 for t in multiwig["tracks"])
+        assert (interact["width"], interact["height"]) == (600, 30)
+
+    def test_prefix_reaches_every_id(self, mixed_stanzas):
+        spec = compile_track_stanzas(mixed_stanzas, options=RenderOptions(prefix="left-")).to_dict()
+        ids = _all_ids(spec)
+        assert ids and all(i.startswith("left-") for i in ids)
+        assert "left-view-group" in ids and "left-track-child1" in ids and "left-view-hic1" in ids
+
+    def test_two_prefixes_give_unique_ids(self, mixed_stanzas):
+        left = build_tracks(mixed_stanzas, RenderOptions(prefix="left-")).tracks
+        right = build_tracks(mixed_stanzas, RenderOptions(prefix="right-")).tracks
+        ids = _all_ids(gos.horizontal(gos.vertical(*left), gos.vertical(*right)).to_dict())
+        assert len(ids) == len(set(ids))
+
+    def test_hic_colorscale_option(self, mixed_stanzas):
+        hic = build_tracks(mixed_stanzas, RenderOptions(hic_colorscale="viridis")).tracks[1].to_dict()
+        assert hic["tracks"][0]["color"]["range"] == "viridis"
+
+    def test_hic_colorscale_wins_over_colorblind(self, mixed_stanzas):
+        options = RenderOptions(colorblind=True, hic_colorscale="grey")
+        hic = build_tracks(mixed_stanzas, options).tracks[1].to_dict()
+        assert hic["tracks"][0]["color"]["range"] == "grey"
+
+    @pytest.mark.parametrize("visibility,expected", [("dense", 100), ("full", 25), ("pack", 50)])
+    def test_visibility_scale_option(self, visibility, expected):
+        stanzas = [_stanza("bw1", "bigWig", "https://example.com/1.bw", visibility=visibility)]
+        options = RenderOptions(visibility_scale={"dense": 2.0, "full": 0.5})
+        assert build_tracks(stanzas, options).tracks[0].to_dict()["height"] == expected
+
+    @pytest.mark.parametrize("kwargs,match", [
+        ({"width": 0}, "positive"),
+        ({"height": -5}, "positive"),
+        ({"visibility_scale": {"hide": 1.0}}, "hide"),
+        ({"visibility_scale": {"dense": -1.0}}, "negative"),
+        ({"hic_colorscale": "rainbow"}, "hic_colorscale"),
+    ])
+    def test_invalid_layout_options_raise(self, kwargs, match):
+        with pytest.raises(ValueError, match=match):
+            RenderOptions(**kwargs)

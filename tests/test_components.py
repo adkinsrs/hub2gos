@@ -61,6 +61,18 @@ class TestTrackSpecConstructor:
         spec = BigWigSpec(data_url=TEST_URL)
         assert spec.data_url == TEST_URL
 
+    def test_width_and_height_can_be_set(self):
+        spec = BigWigSpec(data_url=TEST_URL, width=600, height=30, visibility="dense")
+        assert (spec.width, spec.height) == (600, 30)
+
+    def test_custom_visibility_scale(self):
+        spec = BigWigSpec(data_url=TEST_URL, height=40, visibility="full", visibility_scale={"full": 2.0})
+        assert spec.height == 80
+
+    def test_unlisted_visibility_keeps_base_height(self):
+        spec = BigWigSpec(data_url=TEST_URL, visibility="squish")
+        assert spec.height == TRACK_DEFAULT_HEIGHT
+
 
 # ---------------------------------------------------------------------------
 # render() behaviour

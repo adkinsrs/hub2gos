@@ -16,6 +16,10 @@ logger = logging.getLogger(__name__)
 TRACK_DEFAULT_WIDTH = 1180
 TRACK_DEFAULT_HEIGHT = 50
 
+# Track height is the base height times this factor for the track's visibility. Visibilities that
+# aren't listed (e.g. UCSC's "pack" or "squish") use 1.0. "hide" always leaves the track out.
+DEFAULT_VISIBILITY_SCALE = {"dense": 1.0, "full": 1.5}
+
 # Color scales HiGlass accepts for matrix tracks (others will not render).
 HIC_COLORSCALES = ("viridis", "grey", "warm", "spectral", "cividis", "bupu", "rdbu", "hot", "pink")
 DEFAULT_HIC_COLORSCALE = "bupu"
@@ -47,7 +51,8 @@ class TrackSpec(ABC):
     URL_EXTENSIONS: tuple[str, ...] = ()
 
     def __init__(self, data_url, color="steelblue", title="", ident="", visibility="full",
-                 x_axis=DEFAULT_X_AXIS, url_check=DEFAULT_URL_CHECK, gos_options=None):
+                 x_axis=DEFAULT_X_AXIS, url_check=DEFAULT_URL_CHECK, gos_options=None,
+                 width=TRACK_DEFAULT_WIDTH, height=TRACK_DEFAULT_HEIGHT, visibility_scale=None):
         """
         Initializes a TrackSpec instance.
 
@@ -61,6 +66,9 @@ class TrackSpec(ABC):
             url_check (str): What to do when the data URL fails check_url(): "skip" (default) logs and
                 skips the track, "error" raises TrackUrlError.
             gos_options (dict): The track's "gos_*" hub fields, keyed by their full name (e.g. "gos_flip").
+            width (int): The track width in pixels. Defaults to TRACK_DEFAULT_WIDTH.
+            height (int): The base track height in pixels, before the visibility factor. Defaults to TRACK_DEFAULT_HEIGHT.
+            visibility_scale (dict): Visibility -> height factor. Defaults to DEFAULT_VISIBILITY_SCALE.
 
         Raises:
             ValueError: If x_axis or url_check is not one of the allowed values.
@@ -72,8 +80,8 @@ class TrackSpec(ABC):
 
         self.data_url = data_url
         self.color = color
-        self.width = TRACK_DEFAULT_WIDTH
-        self.height = TRACK_DEFAULT_HEIGHT
+        self.width = width
+        self.height = height
         self.title = title
         self.ident = ident or title
         self.visibility = visibility
@@ -81,10 +89,11 @@ class TrackSpec(ABC):
         self.url_check = url_check
         self.gos_options = dict(gos_options or {})
 
+        scale = DEFAULT_VISIBILITY_SCALE if visibility_scale is None else visibility_scale
         if self.visibility == "hide":
             self.height = 0
-        elif self.visibility == "full":
-            self.height *= 1.5
+        else:
+            self.height *= scale.get(self.visibility, 1.0)
 
     def url_problem(self) -> str | None:
         """

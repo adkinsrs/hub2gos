@@ -14,7 +14,7 @@ class ViewSpec:
     Represents a Gosling View specification that can contain multiple tracks.
     """
 
-    def __init__(self, title="", ident="", visibility="full"):
+    def __init__(self, title="", ident="", visibility="full", width=TRACK_DEFAULT_WIDTH, height=TRACK_DEFAULT_HEIGHT):
         """
         Initializes a ViewSpec instance.
 
@@ -22,12 +22,15 @@ class ViewSpec:
             title (str): The title of the view.
             ident (str): An identifier for the view. If not provided, defaults to the title.
             visibility (str): The visibility state of the view. Can be "full", "hide", or "condensed".
+            width (int): The view width in pixels. Defaults to TRACK_DEFAULT_WIDTH.
+            height (int): The view height in pixels. Defaults to TRACK_DEFAULT_HEIGHT. A HiCViewSpec ignores it
+                and uses the width, so the matrix stays square.
         """
         self.title = title
         self.ident = ident or title
         self.visibility = visibility
-        self.width = TRACK_DEFAULT_WIDTH
-        self.height = TRACK_DEFAULT_HEIGHT
+        self.width = width
+        self.height = height
         self.members = []
 
     def add_member(self, track: TrackSpec):

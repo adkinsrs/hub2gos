@@ -70,7 +70,9 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
 
     colors = options.palette or (COLORBLIND_PALETTE if options.colorblind else None)
     color_cycle = itertools.cycle(colors) if colors else None
-    hic_colorscale = COLORBLIND_HIC_COLORSCALE if options.colorblind else DEFAULT_HIC_COLORSCALE
+    hic_colorscale = options.hic_colorscale or (
+        COLORBLIND_HIC_COLORSCALE if options.colorblind else DEFAULT_HIC_COLORSCALE
+    )
     type_map = {**TRACK_TYPE_MAP, **options.builders}
 
     def skip(stanza, reason, message, parent=None):
@@ -94,7 +96,13 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
             return None
 
         spec = TrackSpecFactory.create_track(
-            stanza, type_map=type_map, x_axis=options.x_axis, url_check=options.url_check
+            stanza,
+            type_map=type_map,
+            x_axis=options.x_axis,
+            url_check=options.url_check,
+            width=options.width,
+            height=options.height,
+            visibility_scale=options.visibility_scale,
         )
         if spec is None:
             skip(stanza, SKIP_UNSUPPORTED_TYPE,
@@ -149,13 +157,16 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
             continue
 
         if isinstance(spec_instance, HiCSpec):
-            view = HiCViewSpec(title=spec_instance.title, ident=spec_instance.ident, visibility=spec_instance.visibility)
+            view = HiCViewSpec(
+                title=spec_instance.title, ident=spec_instance.ident, visibility=spec_instance.visibility,
+                width=options.width,
+            )
             view.add_member(spec_instance)
-            rendered_track = view.render()
+            rendered_track = view.render(prefix=options.prefix)
             if rendered_track:
                 result.hic_found = True
         else:
-            rendered_track = spec_instance.render()
+            rendered_track = spec_instance.render(prefix=options.prefix)
         if rendered_track:
             rendered_tracks.append(rendered_track)
 
@@ -173,11 +184,14 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
             skip(group["stanza"], SKIP_EMPTY_CONTAINER, message)
             continue
 
-        multiwig_view = MultiWigSpec(title=parent_id, ident=parent_id, visibility=group["visibility"])
+        multiwig_view = MultiWigSpec(
+            title=parent_id, ident=parent_id, visibility=group["visibility"],
+            width=options.width, height=options.height,
+        )
         for child_instance in group["tracks"]:
             multiwig_view.add_member(child_instance)
 
-        rendered_tracks[group["index"]] = multiwig_view.render()
+        rendered_tracks[group["index"]] = multiwig_view.render(prefix=options.prefix)
 
     result.tracks = [t for t in rendered_tracks if t is not None]
     return result

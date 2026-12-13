@@ -10,7 +10,17 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from types import MappingProxyType
 
-from .components import DEFAULT_URL_CHECK, DEFAULT_X_AXIS, VALID_URL_CHECKS, VALID_X_AXES, TrackSpec
+from .components import (
+    DEFAULT_URL_CHECK,
+    DEFAULT_VISIBILITY_SCALE,
+    DEFAULT_X_AXIS,
+    HIC_COLORSCALES,
+    TRACK_DEFAULT_HEIGHT,
+    TRACK_DEFAULT_WIDTH,
+    VALID_URL_CHECKS,
+    VALID_X_AXES,
+    TrackSpec,
+)
 
 # Reason codes for SkippedTrack.reason. Callers can use them to decide what to show users.
 SKIP_URL_CHECK = "url_check"                # the data URL can't be streamed by Gosling; the hub author should fix it
@@ -25,6 +35,14 @@ class RenderOptions:
     How build_tracks() and compile_track_stanzas() draw tracks.
 
     Attributes:
+        width (int): Width of every track and view, in pixels. Hi-C views are width x width.
+        height (int): Base height of a track, in pixels, before the visibility factor. Also the MultiWig view height.
+        prefix (str): Prepended to every track and view id (e.g. "left-" gives "left-track-<name>"), so the
+            same hub can be drawn twice in one spec.
+        visibility_scale (Mapping[str, float]): Visibility -> height factor for tracks (default: dense 1.0,
+            full 1.5). Unlisted visibilities use 1.0. "hide" can't be listed; hidden tracks are always left out.
+        hic_colorscale (str | None): HiGlass color scale for Hi-C tracks (see HIC_COLORSCALES). None uses
+            "cividis" in colorblind mode and "bupu" otherwise.
         x_axis (str): Where each track draws its genomic x-axis: "none" (default), "top" or "bottom".
         url_check (str): What to do when a track's data URL can't be streamed by Gosling:
             "skip" (default) logs a warning, leaves the track out and reports it in BuildResult.skipped;
@@ -41,9 +59,15 @@ class RenderOptions:
             Refusal wins over builders.
 
     Raises:
-        ValueError: If x_axis or url_check is not one of the allowed values, or a builder is not a TrackSpec subclass.
+        ValueError: If a value is out of range or not one of the allowed values, or a builder is not a
+            TrackSpec subclass.
     """
 
+    width: int = TRACK_DEFAULT_WIDTH
+    height: int = TRACK_DEFAULT_HEIGHT
+    prefix: str = ""
+    visibility_scale: Mapping[str, float] = field(default_factory=lambda: dict(DEFAULT_VISIBILITY_SCALE))
+    hic_colorscale: str | None = None
     x_axis: str = DEFAULT_X_AXIS
     url_check: str = DEFAULT_URL_CHECK
     colorblind: bool = False
@@ -52,6 +76,16 @@ class RenderOptions:
     refuse: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self):
+        if self.width <= 0 or self.height <= 0:
+            raise ValueError(f"width and height must be positive; got {self.width} x {self.height}.")
+        if "hide" in self.visibility_scale:
+            raise ValueError("visibility_scale can't set 'hide'; hidden tracks are always left out.")
+        if any(factor < 0 for factor in self.visibility_scale.values()):
+            raise ValueError("visibility_scale factors must not be negative.")
+        if self.hic_colorscale is not None and self.hic_colorscale not in HIC_COLORSCALES:
+            raise ValueError(
+                f"hic_colorscale must be one of {', '.join(HIC_COLORSCALES)}; got '{self.hic_colorscale}'."
+            )
         if self.x_axis not in VALID_X_AXES:
             raise ValueError(f"x_axis must be one of {', '.join(VALID_X_AXES)}; got '{self.x_axis}'.")
         if self.url_check not in VALID_URL_CHECKS:
@@ -64,6 +98,7 @@ class RenderOptions:
                 hint = " To leave a track type out, use refuse instead." if builder is None else ""
                 raise ValueError(f"builders['{track_type}'] must be a TrackSpec subclass; got {builder!r}.{hint}")
         # Read-only copies, so changing the caller's dicts later doesn't change these options.
+        object.__setattr__(self, "visibility_scale", MappingProxyType(dict(self.visibility_scale)))
         object.__setattr__(self, "builders", MappingProxyType(dict(self.builders)))
         object.__setattr__(self, "refuse", MappingProxyType(dict(self.refuse)))
 
