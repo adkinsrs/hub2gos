@@ -58,7 +58,7 @@ This is a development viewer, not part of the package. It is the one place where
 
 ## 6. Dependency and diff hygiene
 
-- **No unapproved dependencies:** runtime dependencies are `requests` and `gosling`. Don't add packages to `[project].dependencies` without approval. Optional features go behind an extra (for example `hub2gos[convert]`), and only with approval.
+- **No unapproved dependencies:** runtime dependencies are `requests`, `gosling` and `colorcet`. Don't add packages to `[project].dependencies` without approval. Optional features go behind an extra (for example `hub2gos[convert]`), and only with approval.
 - Use stable, non-deprecated `gosling` APIs that work across the supported range (`gosling>=0.3.0`). gEAR pins `gosling==0.3.0`.
 - Keep the diff scoped to the task, at roughly 150–200 lines of logic changes or fewer. Don't refactor unrelated modules or reformat untouched files.
 

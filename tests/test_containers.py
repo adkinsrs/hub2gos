@@ -216,3 +216,44 @@ class TestHiCViewSpec:
         spec["tracks"].append(highlight.to_dict())
         # The combined view still validates against the Gosling schema.
         gos.View.from_dict(spec)
+
+
+class TestHiCViewHighlight:
+    @pytest.fixture
+    def view(self):
+        view = HiCViewSpec(title="Contacts", ident="hic1", highlight=("chr7", 100000, 200000))
+        view.add_member(HiCSpec(data_url=HIC_URL, ident="hic1"))
+        return view
+
+    def test_no_highlight_by_default(self):
+        view = HiCViewSpec(title="Contacts", ident="hic1")
+        view.add_member(HiCSpec(data_url=HIC_URL, ident="hic1"))
+        assert len(view.render().to_dict()["tracks"]) == 1
+
+    def test_highlight_box_is_overlaid_on_the_matrix(self, view):
+        tracks = view.render(prefix="left-").to_dict()["tracks"]
+        assert [t["id"] for t in tracks] == ["left-track-hic1", "left-highlight-hic1"]
+        box = tracks[1]
+        assert box["data"]["values"] == [{"chrom": "chr7", "x": 100000, "xe": 200000, "y": 100000, "ye": 200000}]
+        assert box["mark"] == "bar"
+        assert box["color"] == {"value": "yellow"}
+        assert box["opacity"] == {"value": 0.2}
+        assert box["stroke"] == {"value": "yellow"}
+        assert box["strokeWidth"] == {"value": 4}
+
+    def test_view_with_highlight_stays_square(self, view):
+        rendered = view.render().to_dict()
+        assert rendered["width"] == rendered["height"] == view.width
+
+    def test_chromosome_name_kept_as_written(self):
+        view = HiCViewSpec(title="Contacts", ident="hic1", highlight=("7", 1, 2))
+        view.add_member(HiCSpec(data_url=HIC_URL, ident="hic1"))
+        assert view.render().to_dict()["tracks"][1]["data"]["values"][0]["chrom"] == "7"
+
+    @pytest.mark.parametrize("highlight", [
+        ("chr7", 200, 100), ("chr7", 100, 100), ("chr7", -1, 10), ("", 1, 2),
+        ("chr7", 1.5, 2), ("chr7", True, 2), ("chr7", 1), "chr7:1-2",
+    ])
+    def test_invalid_highlight_raises(self, highlight):
+        with pytest.raises(ValueError, match="highlight"):
+            HiCViewSpec(title="Contacts", ident="hic1", highlight=highlight)

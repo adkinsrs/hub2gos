@@ -8,6 +8,7 @@ import sys
 
 from .parser import load_hub
 from .compiler import compile_track_stanzas
+from .options import RenderOptions
 from .components import VALID_X_AXES, DEFAULT_X_AXIS
 
 logger = logging.getLogger(__name__)
@@ -50,13 +51,12 @@ def main():
 
     # Run the pipeline
     stanzas = load_hub(args.hub_file, args.assembly)
-    gos_view = compile_track_stanzas(
-        stanzas,
-        args.coords,
+    options = RenderOptions(
         x_axis=args.x_axis,
-        url_check="error" if args.strict_urls else "warn",
+        url_check="error" if args.strict_urls else "skip",
         colorblind=args.colorblind,
     )
+    gos_view = compile_track_stanzas(stanzas, args.coords, options=options)
     json_output = gos_view.to_json(indent=2)
 
     if args.output:

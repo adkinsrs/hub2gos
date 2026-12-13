@@ -61,6 +61,18 @@ class TestTrackSpecConstructor:
         spec = BigWigSpec(data_url=TEST_URL)
         assert spec.data_url == TEST_URL
 
+    def test_width_and_height_can_be_set(self):
+        spec = BigWigSpec(data_url=TEST_URL, width=600, height=30, visibility="dense")
+        assert (spec.width, spec.height) == (600, 30)
+
+    def test_custom_visibility_scale(self):
+        spec = BigWigSpec(data_url=TEST_URL, height=40, visibility="full", visibility_scale={"full": 2.0})
+        assert spec.height == 80
+
+    def test_unlisted_visibility_keeps_base_height(self):
+        spec = BigWigSpec(data_url=TEST_URL, visibility="squish")
+        assert spec.height == TRACK_DEFAULT_HEIGHT
+
 
 # ---------------------------------------------------------------------------
 # render() behaviour
@@ -329,6 +341,18 @@ class TestVcfSpecEncoding:
         assert encoding["x"]["field"] == "POS"
         assert encoding["x"]["type"] == "genomic"
 
+    def test_exact_encoding(self):
+        """gEAR's endpoint tests pin this encoding (TestGoslingVcfTrackFields)."""
+        spec = VcfSpec(data_url="https://example.com/test.vcf.gz", color="rgb(1,2,3)", ident="vcf1")
+        encoding = spec.get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT).to_dict()
+        assert encoding["mark"] == "point"
+        assert encoding["x"] == {"field": "POS", "type": "genomic", "axis": "none"}
+        assert "y" not in encoding
+        assert encoding["color"] == {"value": "rgb(1,2,3)"}
+        assert [(t["field"], t["alt"]) for t in encoding["tooltip"]] == [
+            ("POS", "Position"), ("REF", "Reference"), ("ALT", "Alternate"), ("MUTTYPE", "Mutation type"),
+        ]
+
     def test_no_fields_that_vcf_data_lacks(self, encoding):
         """Regression: no encoding refers to a field the VCF data source does not produce."""
         used = {
@@ -469,6 +493,7 @@ class TestUrlCheck:
         with pytest.raises(TrackUrlError, match="bed1"):
             spec.render()
 
-    def test_invalid_url_check_value_raises(self):
+    @pytest.mark.parametrize("value", ["ignore", "warn"])
+    def test_invalid_url_check_value_raises(self, value):
         with pytest.raises(ValueError, match="url_check"):
-            BigWigSpec(data_url=BIGWIG_URL, url_check="ignore")
+            BigWigSpec(data_url=BIGWIG_URL, url_check=value)

@@ -4,7 +4,7 @@ Takes an existing UCSC Trackhub track stanza and returns the appropriate Gosling
 
 import logging
 
-from .components import BamSpec, BigWigSpec, BedSpec, BigInteractSpec, VcfSpec, HiCSpec
+from .components import DEFAULT_STANZA_VISIBILITY, BamSpec, BigWigSpec, BedSpec, BigInteractSpec, VcfSpec, HiCSpec
 from .containers import MultiWigSpec
 
 logger = logging.getLogger(__name__)
@@ -28,19 +28,22 @@ class TrackSpecFactory:
     """
 
     @staticmethod
-    def create_track(stanza: dict, **options):
+    def create_track(stanza: dict, type_map: dict | None = None,
+                     default_visibility: str = DEFAULT_STANZA_VISIBILITY, **options):
         """
         Create a Gosling TrackSpec instance based on the provided UCSC Trackhub track stanza.
 
         Args:
             stanza (dict): A parsed track stanza.
+            type_map (dict, optional): Track type -> TrackSpec subclass. Defaults to TRACK_TYPE_MAP.
+            default_visibility (str, optional): Visibility for a stanza without one. Defaults to "dense".
             **options: Extra keyword arguments for the TrackSpec constructor, such as x_axis or url_check.
 
         Returns:
             TrackSpec or None: The spec instance, or None if the track type is not supported.
         """
         track_type = stanza.get("type")
-        spec_class = TRACK_TYPE_MAP.get(track_type)
+        spec_class = (TRACK_TYPE_MAP if type_map is None else type_map).get(track_type)
 
         if not spec_class:
             return None
@@ -56,7 +59,7 @@ class TrackSpecFactory:
             color=stanza.get("color", "orange"),
             title=stanza.get("shortLabel") or stanza.get("longLabel") or "Track",
             ident=stanza.get("track"),
-            visibility=stanza.get("visibility", "dense"),
+            visibility=stanza.get("visibility", default_visibility),
             gos_options=gos_options,
             **options,
         )
