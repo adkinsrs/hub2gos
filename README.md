@@ -36,7 +36,8 @@ docker run -v $(pwd):/data ghcr.io/adkinsrs/hub2gos /data/hub.txt
 
 ```text
 usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY]
-                             [--x-axis {none,top,bottom}] [--strict-urls] [-v]
+                             [--x-axis {none,top,bottom}] [--colorblind]
+                             [--strict-urls] [-v]
                              hub_file
 
 Convert UCSC TrackHub track information to a Gosling Spec
@@ -55,6 +56,8 @@ options:
                         This value is not used in useOneFile mode.
   --x-axis {none,top,bottom}
                         Where each track draws its genomic x-axis (default: none)
+  --colorblind          Replace the hub's track colors with a colorblind-friendly palette,
+                        and use the 'cividis' color scale for Hi-C tracks
   --strict-urls         Stop with an error when a track's data URL can't be streamed by Gosling,
                         instead of warning and leaving the track out
   -v, --verbose         Enable detailed logging output

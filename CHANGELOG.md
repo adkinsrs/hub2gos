@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `HiCViewSpec` container: a square overlay view holding one Hi-C track, with id `{prefix}view-{track}`, so callers can overlay their own tracks (such as a highlighted region) on the matrix.
 - `HiCSpec` takes a `colorscale` argument (one of `HIC_COLORSCALES`; default "bupu").
 - `compile_track_stanzas` takes a keyword-only `x_axis` option ("none", "top" or "bottom"), and the CLI a matching `--x-axis` flag.
+- Colorblind mode: `compile_track_stanzas(colorblind=True)` (or `--colorblind`) replaces the hub's track colors with the Okabe-Ito palette (`COLORBLIND_PALETTE`), in hub order, and draws Hi-C tracks with the "cividis" color scale. A caller can pass its own `palette` instead; it repeats if there are more tracks than colors.
 - URL checks: each track's data URL must be an absolute http(s) URL and, for BigWig, BED, BAM and VCF tracks, end with the expected suffix (query strings are allowed). By default a failing track is left out with a warning; with `compile_track_stanzas(url_check="error")` or `--strict-urls` it raises `TrackUrlError` (a `ValueError` subclass).
 - All `gos_*` stanza fields reach the track spec as `gos_options`. BigInteract tracks read `gos_flip` to draw arcs downward.
 - `hub2gos.exceptions` module with `Hub2GosError` and `HubValidationError`. `HubValidationError` is also a `ValueError`, so existing `except ValueError` code keeps working.

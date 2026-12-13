@@ -2,7 +2,7 @@
 
 import pytest
 import gosling as gos
-from hub2gos.compiler import compile_track_stanzas, zoom_view_to_domain
+from hub2gos.compiler import compile_track_stanzas, zoom_view_to_domain, COLORBLIND_PALETTE
 from hub2gos.exceptions import TrackUrlError
 
 @pytest.fixture
@@ -154,3 +154,62 @@ class TestCompileHiC:
         assert [v["id"] for v in views] == ["track-bw1", "view-hic1"]
         assert views[1]["width"] == views[1]["height"]
         assert views[1]["tracks"][0]["id"] == "track-hic1"
+
+
+@pytest.fixture
+def mixed_stanzas():
+    return [
+        _stanza("bw1", "bigWig", "https://example.com/1.bw", color="rgb(255,0,0)"),
+        _stanza("hic1", "hic", "https://higlass.example.com/api/v1/tileset_info/?d=hic"),
+        {"track": "group", "container": "multiWig", "type": "bigWig",
+         "shortLabel": "group", "longLabel": "group", "visibility": "dense"},
+        _stanza("child1", "bigWig", "https://example.com/c1.bw", parent="group", color="rgb(0,255,0)"),
+        _stanza("child2", "bigWig", "https://example.com/c2.bw", parent="group", color="rgb(0,0,255)"),
+        _stanza("bi1", "bigInteract", "https://higlass.example.com/api/v1/tileset_info/?d=bi",
+                gos_flip="true"),
+    ]
+
+
+class TestCompileColorsAndOrder:
+    def test_tracks_keep_hub_order(self, mixed_stanzas):
+        ids = [v["id"] for v in _views(compile_track_stanzas(mixed_stanzas))]
+        assert ids == ["track-bw1", "view-hic1", "view-group", "track-bi1"]
+
+    def test_hub_colors_kept_by_default(self, mixed_stanzas):
+        views = _views(compile_track_stanzas(mixed_stanzas))
+        assert views[0]["color"] == {"value": "rgb(255,0,0)"}
+        assert [t["color"] for t in views[2]["tracks"]] == [{"value": "rgb(0,255,0)"}, {"value": "rgb(0,0,255)"}]
+
+    def test_colorblind_replaces_colors_in_hub_order(self, mixed_stanzas):
+        views = _views(compile_track_stanzas(mixed_stanzas, colorblind=True))
+        assert views[0]["color"] == {"value": COLORBLIND_PALETTE[0]}
+        assert [t["color"] for t in views[2]["tracks"]] == [
+            {"value": COLORBLIND_PALETTE[1]}, {"value": COLORBLIND_PALETTE[2]},
+        ]
+        assert views[3]["stroke"] == {"value": COLORBLIND_PALETTE[3]}
+
+    def test_colorblind_uses_cividis_for_hic(self, mixed_stanzas):
+        views = _views(compile_track_stanzas(mixed_stanzas, colorblind=True))
+        assert views[1]["tracks"][0]["color"]["range"] == "cividis"
+
+    def test_custom_palette_wins(self, mixed_stanzas):
+        views = _views(compile_track_stanzas(mixed_stanzas, palette=["#111111", "#222222"]))
+        assert views[0]["color"] == {"value": "#111111"}
+        # The palette repeats when there are more tracks than colours.
+        assert [t["color"]["value"] for t in views[2]["tracks"]] == ["#222222", "#111111"]
+
+    def test_x_axis_option_reaches_every_track(self, mixed_stanzas):
+        views = _views(compile_track_stanzas(mixed_stanzas, x_axis="bottom"))
+        assert views[0]["x"]["axis"] == "bottom"
+        assert views[1]["tracks"][0]["x"]["axis"] == "bottom"
+        assert all(t["x"]["axis"] == "bottom" for t in views[2]["tracks"])
+        assert views[3]["x"]["axis"] == "bottom"
+
+    def test_gos_fields_reach_the_track(self, mixed_stanzas):
+        views = _views(compile_track_stanzas(mixed_stanzas))
+        assert views[3]["y"]["flip"] is True
+
+    def test_output_is_deterministic(self, mixed_stanzas):
+        first = compile_track_stanzas(mixed_stanzas, colorblind=True).to_json()
+        second = compile_track_stanzas(mixed_stanzas, colorblind=True).to_json()
+        assert first == second

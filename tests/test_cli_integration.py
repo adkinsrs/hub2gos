@@ -173,7 +173,6 @@ class TestCliEdgeCases:
         assert result.returncode == 0, result.stderr
         assert result.stdout.strip() == ""
 
-
 # ---------------------------------------------------------------------------
 # Rendering options
 # ---------------------------------------------------------------------------
@@ -208,6 +207,12 @@ class TestCliOptions:
     def test_invalid_x_axis_rejected(self, run_cli):
         result = run_cli(ONE_FILE_HUB, "--x-axis", "left")
         assert result.returncode != 0
+
+    def test_colorblind_flag(self, run_cli):
+        result = run_cli(ONE_FILE_HUB, "--colorblind")
+        assert result.returncode == 0, result.stderr
+        hic = [t for t in _track_dicts(json.loads(result.stdout)) if t["data"]["type"] == "matrix"]
+        assert hic and all(t["color"]["range"] == "cividis" for t in hic)
 
     def test_strict_urls_flag_fails_on_bad_url(self, run_cli, tmp_path):
         hub = tmp_path / "hub.txt"
