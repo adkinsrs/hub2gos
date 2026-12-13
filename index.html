@@ -997,7 +997,12 @@ An index file is required for this track type and is assumed to be located at th
 </dl>
 </dd></dl>
 
-<p id="module-hub2gos.containers">Handles Gosling specialty View configurations (i.e. grouping multiple tracks into a single view).</p>
+<p id="module-hub2gos.containers">View templates: ViewSpec subclasses that draw one or more tracks as a single Gosling view.</p>
+<p>These are the view counterpart to the TrackSpec classes in components.py. MultiWigSpec overlays
+the bigWig members of a UCSC multiWig container, and HiCViewSpec wraps one Hi-C track in a square
+view with an optional highlight. build_tracks() in compiler.py decides which template a stanza
+needs, because the choice depends on more than one stanza (a container and its members) or on a
+track type. Add a new view template here, and the rule that picks it in build_tracks().</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="hub2gos.containers.HIC_HIGHLIGHT_COLOR">
 <span class="sig-prename descclassname"><span class="pre">hub2gos.containers.</span></span><span class="sig-name descname"><span class="pre">HIC_HIGHLIGHT_COLOR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'yellow'</span></span><a class="headerlink" href="#hub2gos.containers.HIC_HIGHLIGHT_COLOR" title="Link to this definition">#</a></dt>
@@ -1103,7 +1108,7 @@ catches <code class="docutils literal notranslate"><span class="pre">ValueError<
 <p>A track’s data URL cannot be streamed by Gosling (not http/https, or the wrong file extension).</p>
 </dd></dl>
 
-<p id="module-hub2gos.factory">Takes an existing UCSC Trackhub track stanza and returns the appropriate Gosling Track or View Spec subclass instance.</p>
+<p id="module-hub2gos.factory">Takes an existing UCSC Trackhub track stanza and returns the appropriate TrackSpec subclass instance.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="hub2gos.factory.TRACK_TYPE_MAP">
 <span class="sig-prename descclassname"><span class="pre">hub2gos.factory.</span></span><span class="sig-name descname"><span class="pre">TRACK_TYPE_MAP</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'bam':</span> <span class="pre">&lt;class</span> <span class="pre">'hub2gos.components.BamSpec'&gt;,</span> <span class="pre">'bigBed':</span> <span class="pre">&lt;class</span> <span class="pre">'hub2gos.components.BedSpec'&gt;,</span> <span class="pre">'bigInteract':</span> <span class="pre">&lt;class</span> <span class="pre">'hub2gos.components.BigInteractSpec'&gt;,</span> <span class="pre">'bigWig':</span> <span class="pre">&lt;class</span> <span class="pre">'hub2gos.components.BigWigSpec'&gt;,</span> <span class="pre">'hic':</span> <span class="pre">&lt;class</span> <span class="pre">'hub2gos.components.HiCSpec'&gt;,</span> <span class="pre">'vcfTabix':</span> <span class="pre">&lt;class</span> <span class="pre">'hub2gos.components.VcfSpec'&gt;}</span></span><a class="headerlink" href="#hub2gos.factory.TRACK_TYPE_MAP" title="Link to this definition">#</a></dt>
@@ -1134,30 +1139,6 @@ RenderOptions.builders and RenderOptions.refuse, not by editing this dict.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#hub2gos.components.TrackSpec" title="hub2gos.components.TrackSpec">TrackSpec</a> or None</p>
-</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="hub2gos.factory.VIEW_TYPE_MAP">
-<span class="sig-prename descclassname"><span class="pre">hub2gos.factory.</span></span><span class="sig-name descname"><span class="pre">VIEW_TYPE_MAP</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'multiWig':</span> <span class="pre">'MultiWigSpec'}</span></span><a class="headerlink" href="#hub2gos.factory.VIEW_TYPE_MAP" title="Link to this definition">#</a></dt>
-<dd><p>The container class name for each UCSC container type.</p>
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="hub2gos.factory.ViewSpecFactory">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.factory.</span></span><span class="sig-name descname"><span class="pre">ViewSpecFactory</span></span><a class="headerlink" href="#hub2gos.factory.ViewSpecFactory" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Factory class to create Gosling ViewSpec instances based on UCSC Trackhub view stanzas.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="hub2gos.factory.ViewSpecFactory.create_view">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create_view</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stanza</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.factory.ViewSpecFactory.create_view" title="Link to this definition">#</a></dt>
-<dd><p>Create a Gosling ViewSpec instance based on the provided UCSC Trackhub view stanza.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">getattr</span></code></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1867,11 +1848,6 @@ Returns the node if found, otherwise returns None.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.factory.TRACK_TYPE_MAP"><code class="docutils literal notranslate"><span class="pre">TRACK_TYPE_MAP</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.factory.TrackSpecFactory"><code class="docutils literal notranslate"><span class="pre">TrackSpecFactory</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.factory.TrackSpecFactory.create_track"><code class="docutils literal notranslate"><span class="pre">TrackSpecFactory.create_track()</span></code></a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.factory.VIEW_TYPE_MAP"><code class="docutils literal notranslate"><span class="pre">VIEW_TYPE_MAP</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.factory.ViewSpecFactory"><code class="docutils literal notranslate"><span class="pre">ViewSpecFactory</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.factory.ViewSpecFactory.create_view"><code class="docutils literal notranslate"><span class="pre">ViewSpecFactory.create_view()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.options.BuildResult"><code class="docutils literal notranslate"><span class="pre">BuildResult</span></code></a><ul class="nav section-nav flex-column">
