@@ -172,3 +172,56 @@ class TestCliEdgeCases:
         result = run_cli(ONE_FILE_HUB, "-o", str(out_file))
         assert result.returncode == 0, result.stderr
         assert result.stdout.strip() == ""
+
+# ---------------------------------------------------------------------------
+# Rendering options
+# ---------------------------------------------------------------------------
+
+def _track_dicts(spec):
+    """Every dict in the spec that has a "data" entry (i.e. every data track)."""
+    found = []
+    def walk(node):
+        if isinstance(node, dict):
+            if "data" in node:
+                found.append(node)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+    walk(spec)
+    return found
+
+
+class TestCliOptions:
+    def test_default_x_axis_is_none(self, run_cli):
+        result = run_cli(ONE_FILE_HUB)
+        assert result.returncode == 0, result.stderr
+        assert all(t["x"]["axis"] == "none" for t in _track_dicts(json.loads(result.stdout)))
+
+    def test_x_axis_flag(self, run_cli):
+        result = run_cli(ONE_FILE_HUB, "--x-axis", "top")
+        assert result.returncode == 0, result.stderr
+        assert all(t["x"]["axis"] == "top" for t in _track_dicts(json.loads(result.stdout)))
+
+    def test_invalid_x_axis_rejected(self, run_cli):
+        result = run_cli(ONE_FILE_HUB, "--x-axis", "left")
+        assert result.returncode != 0
+
+    def test_colorblind_flag(self, run_cli):
+        result = run_cli(ONE_FILE_HUB, "--colorblind")
+        assert result.returncode == 0, result.stderr
+        hic = [t for t in _track_dicts(json.loads(result.stdout)) if t["data"]["type"] == "matrix"]
+        assert hic and all(t["color"]["range"] == "cividis" for t in hic)
+
+    def test_strict_urls_flag_fails_on_bad_url(self, run_cli, tmp_path):
+        hub = tmp_path / "hub.txt"
+        hub.write_text(
+            "hub test\nshortLabel t\nlongLabel t\nuseOneFile on\nemail a@b.c\ngenome mm10\n\n"
+            "track bed1\ntype bigBed\nbigDataUrl https://example.com/a.bb\n"
+            "shortLabel b\nlongLabel b\nvisibility dense\n"
+        )
+        assert run_cli(str(hub)).returncode == 0
+        result = run_cli(str(hub), "--strict-urls")
+        assert result.returncode != 0
+        assert "bed1" in result.stderr

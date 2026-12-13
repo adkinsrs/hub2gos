@@ -12,8 +12,10 @@ from hub2gos.components import (
     TRACK_DEFAULT_WIDTH,
     TRACK_DEFAULT_HEIGHT,
 )
+from hub2gos.exceptions import TrackUrlError
 
 TEST_URL = "https://example.com/test_file"
+BIGWIG_URL = "https://example.com/test.bw"
 
 
 # ---------------------------------------------------------------------------
@@ -66,16 +68,16 @@ class TestTrackSpecConstructor:
 
 class TestTrackSpecRender:
     def test_render_returns_none_when_hidden(self):
-        spec = BigWigSpec(data_url=TEST_URL, visibility="hide")
+        spec = BigWigSpec(data_url=BIGWIG_URL, visibility="hide")
         assert spec.render() is None
 
     def test_render_returns_track_when_visible(self):
-        spec = BigWigSpec(data_url=TEST_URL, visibility="full")
+        spec = BigWigSpec(data_url=BIGWIG_URL, visibility="full")
         result = spec.render()
         assert result is not None
 
     def test_render_with_prefix(self):
-        spec = BigWigSpec(data_url=TEST_URL, ident="bw1", visibility="full")
+        spec = BigWigSpec(data_url=BIGWIG_URL, ident="bw1", visibility="full")
         track = spec.render(prefix="genome-")
         # The gosling Track object should serialise with the prefixed id
         spec_dict = track.to_dict()
@@ -300,3 +302,173 @@ class TestVcfSpec:
     def test_index_url_appends_tbi(self, spec):
         track = spec.get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
         assert track.to_dict()["data"]["indexUrl"] == f"{TEST_URL}.tbi"
+
+
+# ---------------------------------------------------------------------------
+# VcfSpec encoding (regression)
+# ---------------------------------------------------------------------------
+
+class TestVcfSpecEncoding:
+    """Regression: the VCF track was a copy of the BigWig encoding.
+
+    Gosling's VCF data source has no "start", "end", "position" or "value" fields.
+    It gives each variant a "POS" (plus "POSEND", "REF", "ALT", "MUTTYPE", ...).
+    """
+
+    @pytest.fixture
+    def encoding(self):
+        spec = VcfSpec(data_url="https://example.com/test.vcf.gz", ident="vcf1")
+        return spec.get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT).to_dict()
+
+    def test_mark_is_point(self, encoding):
+        """Regression: variants are drawn as points, not as an area."""
+        assert encoding["mark"] == "point"
+
+    def test_x_uses_pos_field(self, encoding):
+        """Regression: x is the variant position ("POS")."""
+        assert encoding["x"]["field"] == "POS"
+        assert encoding["x"]["type"] == "genomic"
+
+    def test_no_fields_that_vcf_data_lacks(self, encoding):
+        """Regression: no encoding refers to a field the VCF data source does not produce."""
+        used = {
+            channel["field"]
+            for channel in [encoding.get(key) for key in ("x", "xe", "y", "color")]
+            if isinstance(channel, dict) and "field" in channel
+        }
+        assert used.isdisjoint({"start", "end", "position", "value"})
+
+
+# ---------------------------------------------------------------------------
+# x-axis option
+# ---------------------------------------------------------------------------
+
+ALL_SPEC_CLASSES = [BamSpec, BigWigSpec, BedSpec, BigInteractSpec, HiCSpec, VcfSpec]
+
+
+class TestXAxisOption:
+    @pytest.mark.parametrize("spec_class", ALL_SPEC_CLASSES)
+    def test_default_axis_is_none(self, spec_class):
+        track = spec_class(data_url=TEST_URL).get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
+        assert track.to_dict()["x"]["axis"] == "none"
+
+    @pytest.mark.parametrize("spec_class", ALL_SPEC_CLASSES)
+    def test_axis_can_be_set(self, spec_class):
+        track = spec_class(data_url=TEST_URL, x_axis="top").get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
+        assert track.to_dict()["x"]["axis"] == "top"
+
+    def test_invalid_axis_raises(self):
+        with pytest.raises(ValueError, match="x_axis"):
+            BigWigSpec(data_url=TEST_URL, x_axis="left")
+
+
+# ---------------------------------------------------------------------------
+# gos_* options
+# ---------------------------------------------------------------------------
+
+class TestGosOptions:
+    def test_defaults_to_empty_dict(self):
+        assert BigWigSpec(data_url=TEST_URL).gos_options == {}
+
+    def test_stored_as_given(self):
+        spec = BigWigSpec(data_url=TEST_URL, gos_options={"gos_flip": "true"})
+        assert spec.gos_options == {"gos_flip": "true"}
+
+
+# ---------------------------------------------------------------------------
+# BigInteractSpec encoding (ported from gEAR)
+# ---------------------------------------------------------------------------
+
+class TestBigInteractEncoding:
+    def _encode(self, **kwargs):
+        spec = BigInteractSpec(data_url=TEST_URL, color="rgb(1,2,3)", **kwargs)
+        return spec.get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT).to_dict()
+
+    def test_arcs_use_stroke_color(self):
+        encoding = self._encode()
+        assert encoding["stroke"] == {"value": "rgb(1,2,3)"}
+        assert encoding["strokeWidth"] == {"value": 1}
+
+    def test_value_fields_include_chromosome_and_strand(self):
+        value_fields = self._encode()["data"]["valueFields"]
+        assert {"index": 0, "name": "chr", "type": "nominal"} in value_fields
+        assert {"index": 3, "name": "strand", "type": "nominal"} in value_fields
+
+    def test_not_flipped_by_default(self):
+        assert self._encode()["y"]["flip"] is False
+
+    @pytest.mark.parametrize("value", ["true", "TRUE", "yes", "1"])
+    def test_gos_flip_flips_arcs(self, value):
+        assert self._encode(gos_options={"gos_flip": value})["y"]["flip"] is True
+
+    @pytest.mark.parametrize("value", ["false", "no", "0", ""])
+    def test_gos_flip_false_values(self, value):
+        assert self._encode(gos_options={"gos_flip": value})["y"]["flip"] is False
+
+
+# ---------------------------------------------------------------------------
+# HiC colour scale
+# ---------------------------------------------------------------------------
+
+class TestHiCColorscale:
+    def test_default_is_bupu(self):
+        track = HiCSpec(data_url=TEST_URL).get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
+        assert track.to_dict()["color"]["range"] == "bupu"
+
+    def test_colorscale_can_be_set(self):
+        track = HiCSpec(data_url=TEST_URL, colorscale="cividis").get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
+        assert track.to_dict()["color"]["range"] == "cividis"
+
+    def test_unknown_colorscale_raises(self):
+        with pytest.raises(ValueError, match="colorscale"):
+            HiCSpec(data_url=TEST_URL, colorscale="rainbow")
+
+
+# ---------------------------------------------------------------------------
+# URL checks
+# ---------------------------------------------------------------------------
+
+class TestUrlCheck:
+    @pytest.mark.parametrize("spec_class,url", [
+        (BigWigSpec, "https://example.com/a.bw"),
+        (BigWigSpec, "https://example.com/a.bigWig"),
+        (BedSpec, "https://example.com/a.bed.gz"),
+        (VcfSpec, "https://example.com/a.vcf.gz"),
+        (BamSpec, "https://example.com/a.bam"),
+        (BigInteractSpec, "https://higlass.example.com/api/v1/tileset_info/?d=abc"),
+        (HiCSpec, "https://higlass.example.com/api/v1/tileset_info/?d=abc"),
+    ])
+    def test_valid_urls_pass(self, spec_class, url):
+        assert spec_class(data_url=url).check_url() is True
+
+    def test_query_string_after_extension_passes(self):
+        assert BigWigSpec(data_url="https://example.com/a.bw?token=xyz").check_url() is True
+
+    @pytest.mark.parametrize("spec_class,url", [
+        (BigWigSpec, "https://example.com/a.bed.gz"),
+        (BedSpec, "https://example.com/a.bb"),
+        (VcfSpec, "https://example.com/a.vcf"),
+        (BamSpec, "https://example.com/a.cram"),
+    ])
+    def test_wrong_extension_fails(self, spec_class, url):
+        assert spec_class(data_url=url).check_url() is False
+
+    @pytest.mark.parametrize("url", ["data/a.bw", "ftp://example.com/a.bw", "", None])
+    def test_non_http_url_fails(self, url):
+        assert BigWigSpec(data_url=url).check_url() is False
+
+    def test_warn_mode_logs_track_and_reason(self, caplog):
+        spec = BigWigSpec(data_url="data/a.bw", ident="bw1")
+        with caplog.at_level("WARNING", logger="hub2gos"):
+            assert spec.render() is None
+        assert "bw1" in caplog.text
+        assert "http" in caplog.text
+
+    def test_error_mode_raises(self):
+        spec = BedSpec(data_url="https://example.com/a.bb", ident="bed1", url_check="error")
+        with pytest.raises(TrackUrlError, match="bed1"):
+            spec.render()
+
+    def test_invalid_url_check_value_raises(self):
+        with pytest.raises(ValueError, match="url_check"):
+            BigWigSpec(data_url=BIGWIG_URL, url_check="ignore")

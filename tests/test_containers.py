@@ -2,10 +2,11 @@
 
 import pytest
 import gosling as gos
-from hub2gos.containers import ViewSpec, MultiWigSpec
-from hub2gos.components import BigWigSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
+from hub2gos.containers import ViewSpec, MultiWigSpec, HiCViewSpec
+from hub2gos.components import BigWigSpec, HiCSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
 
-TEST_URL = "https://example.com/test_file"
+TEST_URL = "https://example.com/test_file.bw"
+HIC_URL = "https://higlass.example.com/api/v1/tileset_info/?d=hic"
 
 
 # ---------------------------------------------------------------------------
@@ -136,3 +137,82 @@ class TestMultiWigSpec:
         d = result.to_dict()
         second_track = d["tracks"][1]
         assert second_track.get("y", {}).get("axis") == "none"
+
+
+# ---------------------------------------------------------------------------
+# MultiWigSpec — members that fail the URL check
+# ---------------------------------------------------------------------------
+
+class TestMultiWigUrlCheck:
+    def test_member_with_bad_url_is_left_out(self):
+        view = MultiWigSpec(title="Multi View", ident="mv1")
+        view.add_member(BigWigSpec(data_url=TEST_URL, ident="good"))
+        view.add_member(BigWigSpec(data_url="https://example.com/bad.txt", ident="bad"))
+        rendered = view.render().to_dict()
+        ids = [t["id"] for t in rendered["tracks"]]
+        assert ids == ["track-good"]
+
+    def test_all_members_bad_returns_none(self):
+        view = MultiWigSpec(title="Multi View", ident="mv1")
+        view.add_member(BigWigSpec(data_url="https://example.com/bad.txt", ident="bad"))
+        assert view.render() is None
+
+
+# ---------------------------------------------------------------------------
+# HiCViewSpec
+# ---------------------------------------------------------------------------
+
+class TestHiCViewSpec:
+    @pytest.fixture
+    def view(self):
+        view = HiCViewSpec(title="Contacts", ident="hic1")
+        view.add_member(HiCSpec(data_url=HIC_URL, ident="hic1"))
+        return view
+
+    def test_render_is_square(self, view):
+        rendered = view.render().to_dict()
+        assert rendered["width"] == rendered["height"] == view.width
+
+    def test_render_ids(self, view):
+        rendered = view.render(prefix="left-").to_dict()
+        assert rendered["id"] == "left-view-hic1"
+        assert rendered["tracks"][0]["id"] == "left-track-hic1"
+
+    def test_title_is_on_view(self, view):
+        rendered = view.render().to_dict()
+        assert rendered["title"] == "Contacts"
+        assert "title" not in rendered["tracks"][0]
+
+    def test_hidden_returns_none(self):
+        view = HiCViewSpec(title="Contacts", ident="hic1", visibility="hide")
+        view.add_member(HiCSpec(data_url=HIC_URL, ident="hic1"))
+        assert view.render() is None
+
+    def test_needs_exactly_one_hic_member(self):
+        view = HiCViewSpec(title="Contacts", ident="hic1")
+        with pytest.raises(ValueError, match="HiCSpec"):
+            view.render()
+        view.add_member(BigWigSpec(data_url=TEST_URL, ident="bw1"))
+        with pytest.raises(ValueError, match="HiCSpec"):
+            view.render()
+
+    def test_caller_can_overlay_a_highlight(self, view):
+        """gEAR adds its gene highlight by appending a track to the view's overlay."""
+        rendered = view.render()
+        highlight = gos.Track(
+            data=gos.JsonData(
+                type="json",
+                values=[{"c": "chr1", "x": 1, "xe": 2, "y": 1, "ye": 2}],
+                chromosomeField="c",
+                genomicFields=["x", "xe", "y", "ye"],
+            )
+        ).mark_bar().encode(
+            x=gos.X(field="x", type="genomic"),
+            xe=gos.Xe(field="xe", type="genomic"),
+            y=gos.Y(field="y", type="genomic"),
+            ye=gos.Ye(field="ye", type="genomic"),
+        )
+        spec = rendered.to_dict()
+        spec["tracks"].append(highlight.to_dict())
+        # The combined view still validates against the Gosling schema.
+        gos.View.from_dict(spec)

@@ -35,7 +35,10 @@ docker run -v $(pwd):/data ghcr.io/adkinsrs/hub2gos /data/hub.txt
 ## CLI Usage
 
 ```text
-usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY] [-v] hub_file
+usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY]
+                             [--x-axis {none,top,bottom}] [--colorblind]
+                             [--strict-urls] [-v]
+                             hub_file
 
 Convert UCSC TrackHub track information to a Gosling Spec
 
@@ -51,6 +54,12 @@ options:
                         Optional genome assembly (e.g., 'hg38', 'mm10').
                         If not provided, will throw an error in standard mode.
                         This value is not used in useOneFile mode.
+  --x-axis {none,top,bottom}
+                        Where each track draws its genomic x-axis (default: none)
+  --colorblind          Replace the hub's track colors with a colorblind-friendly palette,
+                        and use the 'cividis' color scale for Hi-C tracks
+  --strict-urls         Stop with an error when a track's data URL can't be streamed by Gosling,
+                        instead of warning and leaving the track out
   -v, --verbose         Enable detailed logging output
 ```
 
@@ -66,6 +75,7 @@ options:
 **What it does NOT do:**
 
 * **Validate data paths:** The parser maps the data URLs and file paths exactly as they appear in your track hub files. It does not ping servers or verify that the underlying bigWig or related files actually exist.  You will need to view the visualization to confirm that.
+  It does check the URL text: each track's URL must be an absolute `http://` or `https://` URL and, for file types with a suffix in the table below, end with that suffix. A track that fails is left out with a warning, or stops the run with `--strict-urls`.
 * **Generate complex layouts:** It will not automatically build highly customized, bespoke mappings or circular views.
 * **Genomic annotation tracks** hub2gos does not assume or provide genomic annotation tracks to compare to your tracks. If you want to view an annotation, add a track with a BigBed file (with a .bed.gz path for the "gos_url" property + tabix file)
 
@@ -89,6 +99,8 @@ This utility will return a Gosling Spec for the UCSC trackhub input, but does no
 | **HiC** | `.hic` | "cooler" HiGlass tileset | No | No |
 | **VCF** | `.vcf.gz` | No | **Yes (BGZF-formatted `.tbi`)** | Yes |
 
+BigInteract and HiC tracks point at HiGlass tilesets, so only the URL scheme is checked for them. Set `gos_flip on` in a BigInteract stanza to draw its arcs downward.
+
 > ⚠️ **Performance Note on BAM Tracks:** While natively supported by Gosling, rendering BAM files over a broad genomic coordinate range can degrade client-side performance. For better performance, consider converting BAM files to BigWig (for depth density) or BigBed/BED (for structural mutations) during your server pipeline staging.
 
 ### Crucial Constraints
@@ -107,4 +119,21 @@ keywords: {Genomics;Bioinformatics;Data visualization;Tools;Grammar;Biological c
 
 ## AI Disclosure
 
-AI assistants were utilized to generate CI/CD workflows (Github Actions, Codecov), test boilerplate, documentation templates, and some occasional boilerplate code. The core parsing logic, biological data mapping, and architectural design were authored manually. The original code was migrated from my own work on [gEAR](https://github.com/IGS/gEAR)
+AI coding assistants have been used in this project. This section says where, so readers can judge the code accordingly.
+
+**Written by the author, without AI:** the original parsing logic, the mapping of UCSC track types to Gosling encodings, and the package's architecture. This code was first written for [gEAR](https://github.com/IGS/gEAR) and then moved into this package.
+
+**Generated with AI assistants, then reviewed by the author (up to v0.3.0):** the CI/CD workflows (GitHub Actions, Codecov), the test boilerplate, the documentation templates, and some occasional boilerplate code.
+
+**Written with Claude Code (Anthropic) under the author's direction (after v0.3.0):** the changes that bring gEAR's newer track handling into this package, and the tests for them. This includes:
+
+* the URL checks, colorblind mode, x-axis option, and `HiCViewSpec`;
+* the BigInteract update and the `gos_*` field pass-through;
+* the VCF and `fetch_trackdb_path` fixes;
+* the validation errors;
+* the matching CHANGELOG and README text;
+* the agent instructions in `.claude/`.
+
+The author chose what to port and how it should behave (for example, keeping BAM support and leaving gene highlights to gEAR), and reviewed the changes. Commits written this way carry a `Co-Authored-By: Claude` trailer, so `git log` shows which ones they are. The one exception is the commit that added `.claude/`, which has no trailer.
+
+The `.claude/` directory holds the instructions given to the AI agent, including the rules it must follow. For example, a bug fix starts with a failing test, and the spec must match the hub as written.

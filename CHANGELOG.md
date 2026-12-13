@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `HiCViewSpec` container: a square overlay view holding one Hi-C track, with id `{prefix}view-{track}`, so callers can overlay their own tracks (such as a highlighted region) on the matrix.
+- `HiCSpec` takes a `colorscale` argument (one of `HIC_COLORSCALES`; default "bupu").
+- `compile_track_stanzas` takes a keyword-only `x_axis` option ("none", "top" or "bottom"), and the CLI a matching `--x-axis` flag.
+- Colorblind mode: `compile_track_stanzas(colorblind=True)` (or `--colorblind`) replaces the hub's track colors with the Okabe-Ito palette (`COLORBLIND_PALETTE`), in hub order, and draws Hi-C tracks with the "cividis" color scale. A caller can pass its own `palette` instead; it repeats if there are more tracks than colors.
+- URL checks: each track's data URL must be an absolute http(s) URL and, for BigWig, BED, BAM and VCF tracks, end with the expected suffix (query strings are allowed). By default a failing track is left out with a warning; with `compile_track_stanzas(url_check="error")` or `--strict-urls` it raises `TrackUrlError` (a `ValueError` subclass).
+- All `gos_*` stanza fields reach the track spec as `gos_options`. BigInteract tracks read `gos_flip` to draw arcs downward.
+- `hub2gos.exceptions` module with `Hub2GosError` and `HubValidationError`. `HubValidationError` is also a `ValueError`, so existing `except ValueError` code keeps working.
+
+### Changed
+
+- **Breaking:** the default x-axis is now "none" on every track (was "top"). Use `x_axis="top"` or `--x-axis top` for the old look.
+- **Breaking:** `validate_hub_contents` and `validate_track_contents` now return `None` and raise `HubValidationError` with a message for the hub's author, instead of logging and returning `False`.
+- BigInteract arcs use the track color as a stroke with width 1, and the data source reads the chromosome (column 0) as well as the strand. Ported from gEAR.
+- Hi-C tracks are wrapped in a `HiCViewSpec`, so their top-level id is `view-{track}` (the track inside keeps `track-{track}`) and the title moves to the view.
+- `render()` checks the data URL before encoding; `get_encoding()` still builds the encoding without checks. MultiWig views leave out members whose URL fails, and are skipped if none are left.
+- Skipped tracks (unsupported type, hidden, failed URL check, empty MultiWig container) are logged with the track name and reason.
+- A stanza with no `track` field raises `HubValidationError` (still a `ValueError`).
+- `quick_viewer.html` loads gosling.js 1.0.7 (was 1.0.6), the same version gEAR uses.
+
+### Fixed
+
+- VCF tracks were a copy of the BigWig encoding and used fields the Gosling VCF data source doesn't have ("start", "end", "value"). They are now drawn as points at each variant's "POS", with a tooltip showing the position, REF, ALT and mutation type.
+- `fetch_trackdb_path` reads whole genomes.txt stanzas: `trackDb` no longer has to be the line right after `genome`, and an assembly name only matches exactly (asking for "mm1" no longer matches "mm10"). Ported from gEAR.
+
 ## [0.3.0]
 
 ### Added
