@@ -41,13 +41,16 @@ class TrackSpecFactory:
         logger.info(f"Creating {spec_class.__name__} for track: {stanza.get('track')} with type: {track_type}")
         logger.debug(f"Track stanza: {stanza}")
 
-        # Dynamically unpack properties into your existing TrackSpec constructor
+        # Every "gos_*" field goes to the spec, which reads the ones it understands (e.g. gos_flip).
+        gos_options = {key: value for key, value in stanza.items() if key.startswith("gos_")}
+
         return spec_class(
             data_url=stanza.get("gos_url") or stanza.get("bigDataUrl"),
             color=stanza.get("color", "orange"),
             title=stanza.get("shortLabel") or stanza.get("longLabel") or "Track",
             ident=stanza.get("track"),
-            visibility=stanza.get("visibility", "dense")
+            visibility=stanza.get("visibility", "dense"),
+            gos_options=gos_options,
         )
 
 class ViewSpecFactory:

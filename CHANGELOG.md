@@ -9,11 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- All `gos_*` stanza fields reach the track spec as `gos_options`. BigInteract tracks read `gos_flip` to draw arcs downward.
 - `hub2gos.exceptions` module with `Hub2GosError` and `HubValidationError`. `HubValidationError` is also a `ValueError`, so existing `except ValueError` code keeps working.
 
 ### Changed
 
 - **Breaking:** `validate_hub_contents` and `validate_track_contents` now return `None` and raise `HubValidationError` with a message for the hub's author, instead of logging and returning `False`.
+- BigInteract arcs use the track color as a stroke with width 1, and the data source reads the chromosome (column 0) as well as the strand. Ported from gEAR.
 - A stanza with no `track` field raises `HubValidationError` (still a `ValueError`).
 - `quick_viewer.html` loads gosling.js 1.0.7 (was 1.0.6), the same version gEAR uses.
 

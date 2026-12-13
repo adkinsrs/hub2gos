@@ -89,6 +89,8 @@ This utility will return a Gosling Spec for the UCSC trackhub input, but does no
 | **HiC** | `.hic` | "cooler" HiGlass tileset | No | No |
 | **VCF** | `.vcf.gz` | No | **Yes (BGZF-formatted `.tbi`)** | Yes |
 
+Set `gos_flip on` in a BigInteract stanza to draw its arcs downward.
+
 > ⚠️ **Performance Note on BAM Tracks:** While natively supported by Gosling, rendering BAM files over a broad genomic coordinate range can degrade client-side performance. For better performance, consider converting BAM files to BigWig (for depth density) or BigBed/BED (for structural mutations) during your server pipeline staging.
 
 ### Crucial Constraints

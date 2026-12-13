@@ -54,3 +54,16 @@ def test_view_factory_returns_none_for_unsupported_container():
     }
     comp = ViewSpecFactory.create_view(stanza)
     assert comp is None
+
+
+def test_track_factory_passes_gos_fields_as_options():
+    stanza = {
+        "type": "bigInteract",
+        "track": "bi1",
+        "bigDataUrl": "https://example.com/file.bb",
+        "gos_url": "https://higlass.example.com/api/v1/tileset_info/?d=bi",
+        "gos_flip": "true",
+    }
+    comp = TrackSpecFactory.create_track(stanza)
+    assert comp.data_url == stanza["gos_url"]
+    assert comp.gos_options == {"gos_url": stanza["gos_url"], "gos_flip": "true"}

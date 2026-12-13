@@ -300,3 +300,47 @@ class TestVcfSpec:
     def test_index_url_appends_tbi(self, spec):
         track = spec.get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
         assert track.to_dict()["data"]["indexUrl"] == f"{TEST_URL}.tbi"
+
+
+# ---------------------------------------------------------------------------
+# gos_* options
+# ---------------------------------------------------------------------------
+
+class TestGosOptions:
+    def test_defaults_to_empty_dict(self):
+        assert BigWigSpec(data_url=TEST_URL).gos_options == {}
+
+    def test_stored_as_given(self):
+        spec = BigWigSpec(data_url=TEST_URL, gos_options={"gos_flip": "true"})
+        assert spec.gos_options == {"gos_flip": "true"}
+
+
+# ---------------------------------------------------------------------------
+# BigInteractSpec encoding (ported from gEAR)
+# ---------------------------------------------------------------------------
+
+class TestBigInteractEncoding:
+    def _encode(self, **kwargs):
+        spec = BigInteractSpec(data_url=TEST_URL, color="rgb(1,2,3)", **kwargs)
+        return spec.get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT).to_dict()
+
+    def test_arcs_use_stroke_color(self):
+        encoding = self._encode()
+        assert encoding["stroke"] == {"value": "rgb(1,2,3)"}
+        assert encoding["strokeWidth"] == {"value": 1}
+
+    def test_value_fields_include_chromosome_and_strand(self):
+        value_fields = self._encode()["data"]["valueFields"]
+        assert {"index": 0, "name": "chr", "type": "nominal"} in value_fields
+        assert {"index": 3, "name": "strand", "type": "nominal"} in value_fields
+
+    def test_not_flipped_by_default(self):
+        assert self._encode()["y"]["flip"] is False
+
+    @pytest.mark.parametrize("value", ["true", "TRUE", "yes", "1"])
+    def test_gos_flip_flips_arcs(self, value):
+        assert self._encode(gos_options={"gos_flip": value})["y"]["flip"] is True
+
+    @pytest.mark.parametrize("value", ["false", "no", "0", ""])
+    def test_gos_flip_false_values(self, value):
+        assert self._encode(gos_options={"gos_flip": value})["y"]["flip"] is False

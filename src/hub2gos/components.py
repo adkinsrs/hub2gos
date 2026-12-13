@@ -9,12 +9,21 @@ import gosling as gos
 TRACK_DEFAULT_WIDTH = 1180
 TRACK_DEFAULT_HEIGHT = 50
 
+# Values of a gos_* hub field that count as "on".
+TRUTHY_VALUES = ("true", "yes", "1", "on")
+
+
+def is_truthy(value) -> bool:
+    """Interpret a hub field value such as "true", "yes" or "1" as a boolean."""
+    return str(value).strip().lower() in TRUTHY_VALUES
+
+
 class TrackSpec(ABC):
     """
     Abstract base class for Gosling Track specifications. Subclasses should implement the get_encoding method to define how the track is rendered.
     """
 
-    def __init__(self, data_url, color="steelblue", title="", ident="", visibility="full"):
+    def __init__(self, data_url, color="steelblue", title="", ident="", visibility="full", gos_options=None):
         """
         Initializes a TrackSpec instance.
 
@@ -24,6 +33,7 @@ class TrackSpec(ABC):
             title (str): The title of the track. Defaults to an empty string.
             ident (str): An identifier for the track. Defaults to the title if not provided.
             visibility (str): The visibility of the track ("full", "dense", "hide").
+            gos_options (dict): The track's "gos_*" hub fields, keyed by their full name (e.g. "gos_flip").
         """
         self.data_url = data_url
         self.color = color
@@ -32,6 +42,7 @@ class TrackSpec(ABC):
         self.title = title
         self.ident = ident or title
         self.visibility = visibility
+        self.gos_options = dict(gos_options or {})
 
         if self.visibility == "hide":
             self.height = 0
@@ -151,6 +162,8 @@ class BigInteractSpec(TrackSpec):
     """
     Represents a Gosling Track specification for BigInteract (chromatin interaction) files.
     This class is designed to handle BigInteract data visualization using a BEDDB-formatted file, which is typically stored on a HiGlass server.
+
+    Arcs are drawn in the track color. Set "gos_flip on" in the stanza to draw them downward.
     """
 
     def get_encoding(self, width, height, prefix="", is_child=False):
@@ -175,16 +188,21 @@ class BigInteractSpec(TrackSpec):
                 {"index": 2, "name": "end"}
             ],
             valueFields=[
+                {"index": 0, "name": "chr", "type": "nominal"},
                 {"index": 3, "name": "strand", "type": "nominal"},
             ],
         )
+        # "gos_flip on" in the hub draws the arcs downward, e.g. to tell two strands apart.
+        flip = is_truthy(self.gos_options.get("gos_flip", ""))
         track = (
             gos.Track(data=biginteract_data)
             .mark_withinLink()
             .encode(
                 x=gos.X(field="start", type="genomic", axis="top"),
                 xe=gos.X(field="end", type="genomic"),
-                color=gos.Color(value=self.color),
+                y=gos.Y(flip=flip),
+                stroke=gos.Stroke(value=self.color),
+                strokeWidth=gos.StrokeWidth(value=1),
             ).properties(
                 width=width,
                 id=f"{prefix}track-{self.ident}",
