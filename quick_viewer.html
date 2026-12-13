@@ -103,7 +103,7 @@
             }
         }
 
-        const gos = await import("https://esm.sh/gosling.js@1.0.6");
+        const gos = await import("https://esm.sh/gosling.js@1.0.7");
         const embedFn = gos.embed ?? gos.default?.embed;
         if (!embedFn) throw new Error("embed function not found in gosling.js module");
 
