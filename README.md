@@ -119,4 +119,21 @@ keywords: {Genomics;Bioinformatics;Data visualization;Tools;Grammar;Biological c
 
 ## AI Disclosure
 
-AI assistants were utilized to generate CI/CD workflows (Github Actions, Codecov), test boilerplate, and documentation templates. The core parsing logic, biological data mapping, and architectural design were authored manually. The original code was migrated from my own work on [gEAR](https://github.com/IGS/gEAR)
+AI coding assistants have been used in this project. This section says where, so readers can judge the code accordingly.
+
+**Written by the author, without AI:** the original parsing logic, the mapping of UCSC track types to Gosling encodings, and the package's architecture. This code was first written for [gEAR](https://github.com/IGS/gEAR) and then moved into this package.
+
+**Generated with AI assistants, then reviewed by the author (up to v0.3.0):** the CI/CD workflows (GitHub Actions, Codecov), the test boilerplate, and the documentation templates.
+
+**Written with Claude Code (Anthropic) under the author's direction (after v0.3.0):** the changes that bring gEAR's newer track handling into this package, and the tests for them. This includes:
+
+* the URL checks, colorblind mode, x-axis option, and `HiCViewSpec`;
+* the BigInteract update and the `gos_*` field pass-through;
+* the VCF and `fetch_trackdb_path` fixes;
+* the validation errors;
+* the matching CHANGELOG and README text;
+* the agent instructions in `.claude/`.
+
+The author chose what to port and how it should behave (for example, keeping BAM support and leaving gene highlights to gEAR), and reviewed the changes. Commits written this way carry a `Co-Authored-By: Claude` trailer, so `git log` shows which ones they are. The one exception is the commit that added `.claude/`, which has no trailer.
+
+The `.claude/` directory holds the instructions given to the AI agent, including the rules it must follow. For example, a bug fix starts with a failing test, and the spec must match the hub as written.
