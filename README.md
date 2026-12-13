@@ -24,6 +24,23 @@ python -m hub2gos.cli path/to/hub.txt
 
 hub2gos supports both the standard [UCSC Trackhub mode](https://genome.ucsc.edu/goldenpath/help/hgTrackHubHelp.html#Setup) and the [useOneFile mode](https://genome.ucsc.edu/goldenpath/help/hgTracksHelp.html#UseOneFile).
 
+## Using hub2gos from Python
+
+```python
+from hub2gos import load_hub, build_tracks, compile_track_stanzas, RenderOptions
+
+stanzas = load_hub("https://example.com/hub/hub.txt", assembly="mm10")
+
+# One vertical view, ready to save
+view = compile_track_stanzas(stanzas, "chr1:1000000-2000000")
+print(view.to_json(indent=2))
+
+# Or the tracks on their own, to place in your own layout, plus a report of what was left out
+result = build_tracks(stanzas, RenderOptions(colorblind=True))
+for skipped in result.skipped:
+    print(skipped.reason, skipped.message)
+```
+
 ## Running with Docker
 
 The hub2gos tool can also be run in a Docker container.

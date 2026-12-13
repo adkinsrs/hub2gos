@@ -86,8 +86,13 @@ class TrackSpec(ABC):
         elif self.visibility == "full":
             self.height *= 1.5
 
-    def _url_problem(self) -> str | None:
-        """Return why the data URL can't be streamed by Gosling, or None if it looks fine."""
+    def url_problem(self) -> str | None:
+        """
+        Return why the data URL can't be streamed by Gosling, or None if it looks fine.
+
+        Only the URL text is checked; nothing is fetched. The reason is a clause such as
+        "its data URL '...' must end with one of: .bw, .bigwig", for use in a sentence.
+        """
         if not self.data_url:
             return "it has no data URL (set bigDataUrl or gos_url)"
         parsed = urlparse(self.data_url)
@@ -112,13 +117,12 @@ class TrackSpec(ABC):
         Raises:
             TrackUrlError: If the URL fails and url_check is "error".
         """
-        problem = self._url_problem()
+        problem = self.url_problem()
         if problem is None:
             return True
-        message = f"Track '{self.ident}' was skipped because {problem}."
         if self.url_check == "error":
-            raise TrackUrlError(message)
-        logger.warning(message)
+            raise TrackUrlError(f"Track '{self.ident}' can't be drawn because {problem}.")
+        logger.warning(f"Track '{self.ident}' was skipped because {problem}.")
         return False
 
     @abstractmethod

@@ -2,7 +2,8 @@
 
 import pytest
 import gosling as gos
-from hub2gos.compiler import compile_track_stanzas, zoom_view_to_domain, COLORBLIND_PALETTE
+from hub2gos.compiler import build_tracks, compile_track_stanzas, zoom_view_to_domain, COLORBLIND_PALETTE
+from hub2gos.options import RenderOptions, SkippedTrack
 from hub2gos.exceptions import TrackUrlError
 
 @pytest.fixture
@@ -88,7 +89,7 @@ class TestZoomViewToDomain:
 
 class TestCompileXAxis:
     def test_x_axis_reaches_tracks_and_multiwig_members(self, mock_bigwig_stanza, mock_multiwig_hierarchy):
-        result = compile_track_stanzas([mock_bigwig_stanza, *mock_multiwig_hierarchy], x_axis="bottom")
+        result = compile_track_stanzas([mock_bigwig_stanza, *mock_multiwig_hierarchy], options=RenderOptions(x_axis="bottom"))
         spec = str(result.to_dict())
         assert "'axis': 'bottom'" in spec
         assert "'axis': 'top'" not in spec and "'axis': 'none'" not in spec
@@ -131,7 +132,7 @@ class TestCompileUrlCheck:
     def test_bad_url_raises_in_error_mode(self):
         stanzas = [_stanza("bad", "bigBed", "https://example.com/1.bb")]
         with pytest.raises(TrackUrlError, match="bad"):
-            compile_track_stanzas(stanzas, url_check="error")
+            compile_track_stanzas(stanzas, options=RenderOptions(url_check="error"))
 
     def test_unsupported_type_is_logged(self, caplog):
         stanzas = [
@@ -181,7 +182,7 @@ class TestCompileColorsAndOrder:
         assert [t["color"] for t in views[2]["tracks"]] == [{"value": "rgb(0,255,0)"}, {"value": "rgb(0,0,255)"}]
 
     def test_colorblind_replaces_colors_in_hub_order(self, mixed_stanzas):
-        views = _views(compile_track_stanzas(mixed_stanzas, colorblind=True))
+        views = _views(compile_track_stanzas(mixed_stanzas, options=RenderOptions(colorblind=True)))
         assert views[0]["color"] == {"value": COLORBLIND_PALETTE[0]}
         assert [t["color"] for t in views[2]["tracks"]] == [
             {"value": COLORBLIND_PALETTE[1]}, {"value": COLORBLIND_PALETTE[2]},
@@ -189,17 +190,17 @@ class TestCompileColorsAndOrder:
         assert views[3]["stroke"] == {"value": COLORBLIND_PALETTE[3]}
 
     def test_colorblind_uses_cividis_for_hic(self, mixed_stanzas):
-        views = _views(compile_track_stanzas(mixed_stanzas, colorblind=True))
+        views = _views(compile_track_stanzas(mixed_stanzas, options=RenderOptions(colorblind=True)))
         assert views[1]["tracks"][0]["color"]["range"] == "cividis"
 
     def test_custom_palette_wins(self, mixed_stanzas):
-        views = _views(compile_track_stanzas(mixed_stanzas, palette=["#111111", "#222222"]))
+        views = _views(compile_track_stanzas(mixed_stanzas, options=RenderOptions(palette=["#111111", "#222222"])))
         assert views[0]["color"] == {"value": "#111111"}
         # The palette repeats when there are more tracks than colours.
         assert [t["color"]["value"] for t in views[2]["tracks"]] == ["#222222", "#111111"]
 
     def test_x_axis_option_reaches_every_track(self, mixed_stanzas):
-        views = _views(compile_track_stanzas(mixed_stanzas, x_axis="bottom"))
+        views = _views(compile_track_stanzas(mixed_stanzas, options=RenderOptions(x_axis="bottom")))
         assert views[0]["x"]["axis"] == "bottom"
         assert views[1]["tracks"][0]["x"]["axis"] == "bottom"
         assert all(t["x"]["axis"] == "bottom" for t in views[2]["tracks"])
@@ -210,6 +211,109 @@ class TestCompileColorsAndOrder:
         assert views[3]["y"]["flip"] is True
 
     def test_output_is_deterministic(self, mixed_stanzas):
-        first = compile_track_stanzas(mixed_stanzas, colorblind=True).to_json()
-        second = compile_track_stanzas(mixed_stanzas, colorblind=True).to_json()
+        first = compile_track_stanzas(mixed_stanzas, options=RenderOptions(colorblind=True)).to_json()
+        second = compile_track_stanzas(mixed_stanzas, options=RenderOptions(colorblind=True)).to_json()
         assert first == second
+
+
+class TestRenderOptions:
+    def test_defaults(self):
+        options = RenderOptions()
+        assert (options.x_axis, options.url_check, options.colorblind, options.palette) == ("none", "skip", False, None)
+
+    @pytest.mark.parametrize("kwargs,match", [
+        ({"x_axis": "left"}, "x_axis"),
+        ({"url_check": "warn"}, "url_check"),
+    ])
+    def test_invalid_values_raise(self, kwargs, match):
+        with pytest.raises(ValueError, match=match):
+            RenderOptions(**kwargs)
+
+    def test_palette_list_is_stored_as_tuple(self):
+        assert RenderOptions(palette=["#111111"]).palette == ("#111111",)
+
+
+class TestBuildTracksSkipReport:
+    def test_returns_tracks_in_hub_order(self, mixed_stanzas):
+        result = build_tracks(mixed_stanzas)
+        ids = [t.to_dict()["id"] for t in result.tracks]
+        assert ids == ["track-bw1", "view-hic1", "view-group", "track-bi1"]
+        assert result.skipped == []
+
+    def test_hic_found(self, mixed_stanzas):
+        assert build_tracks(mixed_stanzas).hic_found is True
+        assert build_tracks([s for s in mixed_stanzas if s["type"] != "hic"]).hic_found is False
+
+    def test_hidden_hic_is_not_found(self):
+        stanzas = [_stanza("hic1", "hic", "https://higlass.example.com/api/v1/tileset_info/?d=hic", visibility="hide")]
+        assert build_tracks(stanzas).hic_found is False
+
+    def test_bad_url_is_reported_with_reason_code(self):
+        stanzas = [_stanza("bed1", "bigBed", "https://example.com/1.bb", shortLabel="Peaks")]
+        result = build_tracks(stanzas)
+        assert result.tracks == []
+        (entry,) = result.skipped
+        assert (entry.track, entry.label, entry.type, entry.reason, entry.parent) == (
+            "bed1", "Peaks", "bigBed", "url_check", None)
+        assert "bed1" in entry.message and ".bed.gz" in entry.message
+
+    def test_unsupported_type_is_reported(self):
+        result = build_tracks([_stanza("odd", "bigChain", "https://example.com/1.bb")])
+        assert [(e.track, e.reason) for e in result.skipped] == [("odd", "unsupported_type")]
+
+    def test_hidden_tracks_are_not_reported(self):
+        stanzas = [
+            _stanza("bw1", "bigWig", "https://example.com/1.bw", visibility="hide"),
+            # A hidden track's URL is never used, so a bad one isn't reported either.
+            _stanza("bed1", "bigBed", "https://example.com/1.bb", visibility="hide"),
+            {"track": "group", "container": "multiWig", "type": "bigWig",
+             "shortLabel": "group", "longLabel": "group", "visibility": "hide"},
+        ]
+        result = build_tracks(stanzas)
+        assert result.tracks == [] and result.skipped == []
+
+    def test_failed_multiwig_member_is_reported_with_parent(self, mixed_stanzas):
+        mixed_stanzas[4]["bigDataUrl"] = "https://example.com/c2.txt"
+        result = build_tracks(mixed_stanzas)
+        assert [(e.track, e.reason, e.parent) for e in result.skipped] == [("child2", "url_check", "group")]
+        group = next(t.to_dict() for t in result.tracks if t.to_dict().get("id") == "view-group")
+        assert [t["id"] for t in group["tracks"]] == ["track-child1"]
+
+    def test_multiwig_with_no_drawable_members_is_dropped_and_reported(self, mixed_stanzas):
+        mixed_stanzas[3]["bigDataUrl"] = "https://example.com/c1.txt"
+        mixed_stanzas[4]["bigDataUrl"] = "https://example.com/c2.txt"
+        result = build_tracks(mixed_stanzas)
+        assert [(e.track, e.reason, e.parent) for e in result.skipped] == [
+            ("child1", "url_check", "group"),
+            ("child2", "url_check", "group"),
+            ("group", "empty_container", None),
+        ]
+        assert "view-group" not in [t.to_dict()["id"] for t in result.tracks]
+
+    def test_multiwig_with_no_members_is_reported(self):
+        stanzas = [{"track": "group", "container": "multiWig", "type": "bigWig",
+                    "shortLabel": "group", "longLabel": "group", "visibility": "dense"}]
+        result = build_tracks(stanzas)
+        assert [(e.track, e.reason) for e in result.skipped] == [("group", "empty_container")]
+        assert "no bigWig tracks" in result.skipped[0].message
+
+    def test_error_mode_raises_on_first_bad_url(self):
+        stanzas = [
+            _stanza("good", "bigWig", "https://example.com/1.bw"),
+            _stanza("bad", "bigBed", "https://example.com/1.bb"),
+        ]
+        with pytest.raises(TrackUrlError, match="'bad' can't be drawn"):
+            build_tracks(stanzas, RenderOptions(url_check="error"))
+
+    def test_skipped_tracks_keep_their_palette_color_slot(self):
+        stanzas = [
+            _stanza("bad", "bigBed", "https://example.com/1.bb"),
+            _stanza("good", "bigWig", "https://example.com/1.bw"),
+        ]
+        result = build_tracks(stanzas, RenderOptions(palette=["#111111", "#222222"]))
+        assert result.tracks[0].to_dict()["color"] == {"value": "#222222"}
+
+    def test_skipped_entry_to_dict(self):
+        entry = SkippedTrack(track="t", label="T", type="bam", reason="url_check", message="m")
+        assert entry.to_dict() == {"track": "t", "label": "T", "type": "bam", "reason": "url_check",
+                                   "message": "m", "parent": None}

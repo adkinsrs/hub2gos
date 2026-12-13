@@ -1,5 +1,8 @@
 """
-Takes parsed UCSC Trackhub file track stanzas and returns a vertical Gosling View containing all tracks and containers.
+Turns parsed UCSC Trackhub track stanzas into Gosling tracks.
+
+build_tracks() returns the rendered tracks and a report of the ones it left out, for callers that
+build their own layout. compile_track_stanzas() wraps the tracks in one vertical Gosling View.
 """
 
 import itertools
@@ -7,8 +10,17 @@ import logging
 
 import gosling as gos
 from .factory import TrackSpecFactory
-from .components import HiCSpec, DEFAULT_X_AXIS, DEFAULT_URL_CHECK, DEFAULT_HIC_COLORSCALE
+from .components import HiCSpec, DEFAULT_HIC_COLORSCALE
 from .containers import MultiWigSpec, HiCViewSpec
+from .exceptions import TrackUrlError
+from .options import (
+    BuildResult,
+    RenderOptions,
+    SkippedTrack,
+    SKIP_EMPTY_CONTAINER,
+    SKIP_UNSUPPORTED_TYPE,
+    SKIP_URL_CHECK,
+)
 from .utils import parse_position_str
 
 logger = logging.getLogger(__name__)
@@ -29,52 +41,70 @@ COLORBLIND_HIC_COLORSCALE = "cividis"
 
 # TODO: Add a linker mark so that all tracks can be zoomable together.
 
-def compile_track_stanzas(
-    track_descriptors: list,
-    coords: str | None = None,
-    *,
-    x_axis: str = DEFAULT_X_AXIS,
-    url_check: str = DEFAULT_URL_CHECK,
-    colorblind: bool = False,
-    palette: list[str] | None = None,
-) -> gos.View:
+def build_tracks(track_descriptors: list, options: RenderOptions | None = None) -> BuildResult:
     """
-    Compiles a list of UCSC Trackhub track stanzas into a vertical Gosling View.
+    Builds a Gosling track or view for each UCSC Trackhub track stanza.
 
     Tracks keep the hub's order. MultiWig children are drawn in their parent's place, and Hi-C tracks
-    are wrapped in a square HiCViewSpec.
+    are wrapped in a square HiCViewSpec. A track that can't be drawn is logged and reported in
+    BuildResult.skipped with a reason code. Tracks hidden with "visibility hide" are left out without
+    being reported.
+
+    Palette colors (RenderOptions.palette, or colorblind mode) go to tracks in hub order, including tracks
+    that are hidden or skipped, so a track keeps its color when another track is hidden or fixed.
 
     Args:
         track_descriptors (list): A list of dictionaries, each representing a UCSC Trackhub track stanza.
-        coords (str, optional): Initial genomic coordinates for the view, as "chr:start-end". Defaults to None.
-        x_axis (str, optional): Where each track draws its genomic x-axis: "none" (default), "top" or "bottom".
-        url_check (str, optional): What to do when a track's data URL can't be streamed by Gosling:
-            "skip" (default) logs a warning and leaves the track out, "error" raises TrackUrlError.
-        colorblind (bool, optional): If True, replace the hub's track colors with COLORBLIND_PALETTE
-            (in hub order) and draw Hi-C tracks with the "cividis" color scale. Defaults to False.
-        palette (list[str], optional): Colors to use instead of the hub's, assigned in hub order and repeated
-            if there are more tracks than colors. Takes precedence over colorblind's palette, but colorblind
-            still sets the Hi-C color scale.
+        options (RenderOptions, optional): How to draw the tracks. Defaults to RenderOptions().
 
     Returns:
-        gos.View: A vertical Gosling View containing all tracks and containers.
+        BuildResult: The rendered tracks, the skipped tracks, and whether a Hi-C track was drawn.
 
     Raises:
-        TrackUrlError: If url_check is "error" and a track's data URL fails the check.
+        TrackUrlError: If options.url_check is "error" and a track's data URL fails the check.
     """
-    colors = palette or (COLORBLIND_PALETTE if colorblind else None)
-    color_cycle = itertools.cycle(colors) if colors else None
-    hic_colorscale = COLORBLIND_HIC_COLORSCALE if colorblind else DEFAULT_HIC_COLORSCALE
+    options = options or RenderOptions()
+    result = BuildResult()
 
-    def create_track(track):
-        spec = TrackSpecFactory.create_track(track, x_axis=x_axis, url_check=url_check)
+    colors = options.palette or (COLORBLIND_PALETTE if options.colorblind else None)
+    color_cycle = itertools.cycle(colors) if colors else None
+    hic_colorscale = COLORBLIND_HIC_COLORSCALE if options.colorblind else DEFAULT_HIC_COLORSCALE
+
+    def skip(stanza, reason, message, parent=None):
+        logger.warning(message)
+        result.skipped.append(SkippedTrack(
+            track=stanza.get("track"),
+            label=stanza.get("shortLabel"),
+            type=stanza.get("type"),
+            reason=reason,
+            message=message,
+            parent=parent,
+        ))
+
+    def create_track(stanza, parent=None):
+        """Create the spec for one stanza, or report why it can't be drawn and return None."""
+        name = stanza.get("track")
+        spec = TrackSpecFactory.create_track(stanza, x_axis=options.x_axis, url_check=options.url_check)
         if spec is None:
-            logger.warning(f"Track '{track.get('track')}' was skipped because its type '{track.get('type')}' is not supported.")
+            skip(stanza, SKIP_UNSUPPORTED_TYPE,
+                 f"Track '{name}' was skipped because its type '{stanza.get('type')}' is not supported.", parent)
             return None
+
         if isinstance(spec, HiCSpec):
             spec.colorscale = hic_colorscale
         elif color_cycle is not None:
             spec.color = next(color_cycle)
+
+        # A hidden track is never drawn, so its URL doesn't matter. MultiWig members are drawn
+        # whatever their own visibility, so they are always checked.
+        if spec.visibility == "hide" and parent is None:
+            return spec
+        problem = spec.url_problem()
+        if problem:
+            if options.url_check == "error":
+                raise TrackUrlError(f"Track '{name}' can't be drawn because {problem}.")
+            skip(stanza, SKIP_URL_CHECK, f"Track '{name}' was skipped because {problem}.", parent)
+            return None
         return spec
 
     rendered_tracks = []
@@ -84,7 +114,9 @@ def compile_track_stanzas(
     for track in track_descriptors:
         if track.get("container") == "multiWig":
             multiwig_groups[track["track"]] = {
+                "stanza": track,
                 "visibility": track.get("visibility", "dense"),
+                "members_seen": 0,
                 "tracks": [],
                 "index": len(rendered_tracks)
             }
@@ -94,9 +126,11 @@ def compile_track_stanzas(
         parent = track.get("parent")
         if parent and parent in multiwig_groups and track.get("type") == "bigWig":
             # Create the child now so palette colors follow hub order.
-            child_instance = create_track(track)
+            group = multiwig_groups[parent]
+            group["members_seen"] += 1
+            child_instance = create_track(track, parent=parent)
             if child_instance:
-                multiwig_groups[parent]["tracks"].append(child_instance)
+                group["tracks"].append(child_instance)
             continue
 
         spec_instance = create_track(track)
@@ -107,6 +141,8 @@ def compile_track_stanzas(
             view = HiCViewSpec(title=spec_instance.title, ident=spec_instance.ident, visibility=spec_instance.visibility)
             view.add_member(spec_instance)
             rendered_track = view.render()
+            if rendered_track:
+                result.hic_found = True
         else:
             rendered_track = spec_instance.render()
         if rendered_track:
@@ -114,8 +150,16 @@ def compile_track_stanzas(
 
     # Step 2: Handle container overlays
     for parent_id, group in multiwig_groups.items():
+        if group["visibility"] == "hide":
+            logger.info(f"View '{parent_id}' is hidden (visibility hide) and was left out.")
+            continue
+
         if not group["tracks"]:
-            logger.warning(f"MultiWig container '{parent_id}' was skipped because it has no bigWig tracks.")
+            if group["members_seen"]:
+                message = f"MultiWig container '{parent_id}' was skipped because none of its tracks could be drawn."
+            else:
+                message = f"MultiWig container '{parent_id}' was skipped because it has no bigWig tracks."
+            skip(group["stanza"], SKIP_EMPTY_CONTAINER, message)
             continue
 
         multiwig_view = MultiWigSpec(title=parent_id, ident=parent_id, visibility=group["visibility"])
@@ -124,9 +168,34 @@ def compile_track_stanzas(
 
         rendered_tracks[group["index"]] = multiwig_view.render()
 
-    final_tracks = [t for t in rendered_tracks if t is not None]
+    result.tracks = [t for t in rendered_tracks if t is not None]
+    return result
 
-    final_view = gos.vertical(*final_tracks)
+def compile_track_stanzas(
+    track_descriptors: list,
+    coords: str | None = None,
+    *,
+    options: RenderOptions | None = None,
+) -> gos.View:
+    """
+    Compiles a list of UCSC Trackhub track stanzas into a vertical Gosling View.
+
+    This is build_tracks() followed by gos.vertical(). Callers that need the skipped-track report,
+    or their own layout, should call build_tracks() instead.
+
+    Args:
+        track_descriptors (list): A list of dictionaries, each representing a UCSC Trackhub track stanza.
+        coords (str, optional): Initial genomic coordinates for the view, as "chr:start-end". Defaults to None.
+        options (RenderOptions, optional): How to draw the tracks. Defaults to RenderOptions().
+
+    Returns:
+        gos.View: A vertical Gosling View containing all tracks and containers.
+
+    Raises:
+        TrackUrlError: If options.url_check is "error" and a track's data URL fails the check.
+    """
+    result = build_tracks(track_descriptors, options)
+    final_view = gos.vertical(*result.tracks)
 
     if coords:
         return zoom_view_to_domain(final_view, coords)
