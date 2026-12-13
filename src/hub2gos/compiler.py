@@ -8,6 +8,7 @@ build their own layout. compile_track_stanzas() wraps the tracks in one vertical
 import itertools
 import logging
 
+import colorcet
 import gosling as gos
 from .factory import TrackSpecFactory, TRACK_TYPE_MAP
 from .components import HiCSpec, DEFAULT_HIC_COLORSCALE
@@ -26,17 +27,10 @@ from .utils import parse_position_str
 
 logger = logging.getLogger(__name__)
 
-# Okabe-Ito colors (https://jfly.uni-koeln.de/color/), used in order when colorblind mode is on.
-COLORBLIND_PALETTE = (
-    "#E69F00",  # orange
-    "#56B4E9",  # sky blue
-    "#009E73",  # bluish green
-    "#F0E442",  # yellow
-    "#0072B2",  # blue
-    "#D55E00",  # vermillion
-    "#CC79A7",  # reddish purple
-    "#000000",  # black
-)
+# colorcet's "glasbey_cool": 256 distinct colors from the blue/green/purple range, avoiding red-green
+# pairs. gEAR uses the same palette (gear.colorblind.CATEGORICAL_PALETTE). Used in order, repeating,
+# when colorblind mode is on.
+COLORBLIND_PALETTE = tuple(colorcet.glasbey_cool)
 # Hi-C color scale used when colorblind mode is on.
 COLORBLIND_HIC_COLORSCALE = "cividis"
 

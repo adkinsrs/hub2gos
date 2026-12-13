@@ -452,3 +452,13 @@ class TestLayoutOptions:
     def test_invalid_layout_options_raise(self, kwargs, match):
         with pytest.raises(ValueError, match=match):
             RenderOptions(**kwargs)
+
+
+class TestColorblindPalette:
+    def test_palette_is_glasbey_cool(self):
+        import colorcet
+        assert COLORBLIND_PALETTE == tuple(colorcet.glasbey_cool)
+
+    def test_palette_is_hex_colors(self):
+        assert len(COLORBLIND_PALETTE) == 256
+        assert all(c.startswith("#") and len(c) == 7 for c in COLORBLIND_PALETTE)
