@@ -6,8 +6,14 @@ import logging
 
 import gosling as gos
 from .components import TrackSpec, HiCSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
+from .utils import check_region
 
 logger = logging.getLogger(__name__)
+
+# How HiCViewSpec draws a highlighted region: a translucent box with a solid outline.
+HIC_HIGHLIGHT_COLOR = "yellow"
+HIC_HIGHLIGHT_OPACITY = 0.2
+HIC_HIGHLIGHT_STROKE_WIDTH = 4
 
 class ViewSpec:
     """
@@ -85,12 +91,50 @@ class MultiWigSpec(ViewSpec):
 
 class HiCViewSpec(ViewSpec):
     """
-    A square view holding one Hi-C track.
+    A square view holding one Hi-C track, optionally with a highlighted region.
 
-    The view is a Gosling overlay with the Hi-C matrix as its only track, so a caller can append
-    tracks of its own, such as a highlighted region, to the view's "tracks" list. Find the view
-    by its id, "{prefix}view-{ident}".
+    The view is a Gosling overlay: the Hi-C matrix, then (if a highlight is set) a translucent box
+    covering the region on both axes, e.g. around a gene. A caller can also append tracks of its own
+    to the view's "tracks" list. Find the view by its id, "{prefix}view-{ident}".
     """
+
+    def __init__(self, *args, highlight=None, **kwargs):
+        """
+        Args:
+            highlight (tuple, optional): (chromosome, start, end) to draw as a box over the matrix.
+                None (default) draws no box.
+            *args, **kwargs: Passed to ViewSpec.
+
+        Raises:
+            ValueError: If highlight is not a valid (chromosome, start, end) region.
+        """
+        super().__init__(*args, **kwargs)
+        self.highlight = None if highlight is None else check_region(highlight, "highlight")
+
+    def _highlight_track(self, prefix=""):
+        """Return the box over self.highlight as a Gosling track."""
+        chromosome, start, end = self.highlight
+        region = gos.JsonData(
+            type="json",
+            values=[{"chrom": chromosome, "x": start, "xe": end, "y": start, "ye": end}],
+            chromosomeField="chrom",
+            genomicFields=["x", "xe", "y", "ye"],
+        )
+        return (
+            gos.Track(data=region)
+            .mark_bar()
+            .encode(
+                x=gos.X(field="x", type="genomic", axis="none"),
+                xe=gos.Xe(field="xe", type="genomic", axis="none"),
+                y=gos.Y(field="y", type="genomic", axis="none"),
+                ye=gos.Ye(field="ye", type="genomic", axis="none"),
+                color=gos.Color(value=HIC_HIGHLIGHT_COLOR),
+                opacity=gos.Opacity(value=HIC_HIGHLIGHT_OPACITY),
+                stroke=gos.Stroke(value=HIC_HIGHLIGHT_COLOR),
+                strokeWidth=gos.StrokeWidth(value=HIC_HIGHLIGHT_STROKE_WIDTH),
+            )
+            .properties(id=f"{prefix}highlight-{self.ident}")
+        )
 
     def render(self, prefix=""):
         """
@@ -118,7 +162,10 @@ class HiCViewSpec(ViewSpec):
 
         # Width is used for the height too, so the matrix stays square.
         hic_track = hic.get_encoding(width=self.width, height=self.width, prefix=prefix, is_child=True)
-        return gos.overlay(hic_track).properties(
+        tracks = [hic_track]
+        if self.highlight is not None:
+            tracks.append(self._highlight_track(prefix))
+        return gos.overlay(*tracks).properties(
             title=self.title,
             width=self.width,
             height=self.width,

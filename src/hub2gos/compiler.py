@@ -153,7 +153,7 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
         if isinstance(spec_instance, HiCSpec):
             view = HiCViewSpec(
                 title=spec_instance.title, ident=spec_instance.ident, visibility=spec_instance.visibility,
-                width=options.width,
+                width=options.width, highlight=options.hic_highlight,
             )
             view.add_member(spec_instance)
             rendered_track = view.render(prefix=options.prefix)

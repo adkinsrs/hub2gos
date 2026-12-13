@@ -497,3 +497,29 @@ class TestPaletteOrder:
             _stanza("drawn", "bigWig", "https://example.com/2.bw"),                    # takes #000003
         ]
         assert self._colors(stanzas, refuse={"bam": "no"}) == {"track-drawn": "#000003"}
+
+
+class TestHiCHighlightOption:
+    def test_highlight_reaches_every_hic_view(self, mixed_stanzas):
+        stanzas = mixed_stanzas + [_stanza("hic2", "hic", "https://higlass.example.com/api/v1/tileset_info/?d=hic2")]
+        result = build_tracks(stanzas, RenderOptions(hic_highlight=("chr7", 100, 200), prefix="right-"))
+        views = [t.to_dict() for t in result.tracks if t.to_dict()["id"].startswith("right-view-hic")]
+        assert [[t["id"] for t in v["tracks"]] for v in views] == [
+            ["right-track-hic1", "right-highlight-hic1"],
+            ["right-track-hic2", "right-highlight-hic2"],
+        ]
+
+    def test_no_highlight_by_default(self, mixed_stanzas):
+        hic = build_tracks(mixed_stanzas).tracks[1].to_dict()
+        assert [t["id"] for t in hic["tracks"]] == ["track-hic1"]
+
+    def test_highlight_spec_is_valid(self, mixed_stanzas):
+        view = compile_track_stanzas(mixed_stanzas, options=RenderOptions(hic_highlight=("chr7", 100, 200)))
+        gos.View.from_dict(view.to_dict())
+
+    def test_highlight_list_is_stored_as_tuple(self):
+        assert RenderOptions(hic_highlight=["chr7", 100, 200]).hic_highlight == ("chr7", 100, 200)
+
+    def test_invalid_highlight_raises(self):
+        with pytest.raises(ValueError, match="hic_highlight"):
+            RenderOptions(hic_highlight=("chr7", 200, 100))

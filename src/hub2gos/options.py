@@ -21,6 +21,7 @@ from .components import (
     VALID_X_AXES,
     TrackSpec,
 )
+from .utils import check_region
 
 # Reason codes for SkippedTrack.reason. Callers can use them to decide what to show users.
 SKIP_URL_CHECK = "url_check"                # the data URL can't be streamed by Gosling; the hub author should fix it
@@ -43,6 +44,8 @@ class RenderOptions:
             full 1.5). Unlisted visibilities use 1.0. "hide" can't be listed; hidden tracks are always left out.
         hic_colorscale (str | None): HiGlass color scale for Hi-C tracks (see HIC_COLORSCALES). None uses
             "cividis" in colorblind mode and "bupu" otherwise.
+        hic_highlight (tuple[str, int, int] | None): (chromosome, start, end) to draw as a translucent yellow
+            box over every Hi-C matrix, e.g. the gene being viewed. None (default) draws no box.
         x_axis (str): Where each track draws its genomic x-axis: "none" (default), "top" or "bottom".
         url_check (str): What to do when a track's data URL can't be streamed by Gosling:
             "skip" (default) logs a warning, leaves the track out and reports it in BuildResult.skipped;
@@ -72,6 +75,7 @@ class RenderOptions:
     prefix: str = ""
     visibility_scale: Mapping[str, float] = field(default_factory=lambda: dict(DEFAULT_VISIBILITY_SCALE))
     hic_colorscale: str | None = None
+    hic_highlight: tuple[str, int, int] | None = None
     x_axis: str = DEFAULT_X_AXIS
     url_check: str = DEFAULT_URL_CHECK
     colorblind: bool = False
@@ -90,6 +94,8 @@ class RenderOptions:
             raise ValueError(
                 f"hic_colorscale must be one of {', '.join(HIC_COLORSCALES)}; got '{self.hic_colorscale}'."
             )
+        if self.hic_highlight is not None:
+            object.__setattr__(self, "hic_highlight", check_region(self.hic_highlight, "hic_highlight"))
         if self.x_axis not in VALID_X_AXES:
             raise ValueError(f"x_axis must be one of {', '.join(VALID_X_AXES)}; got '{self.x_axis}'.")
         if self.url_check not in VALID_URL_CHECKS:

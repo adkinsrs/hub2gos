@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `HiCViewSpec` container: a square overlay view holding one Hi-C track, with id `{prefix}view-{track}`, so callers can overlay their own tracks (such as a highlighted region) on the matrix.
+- `RenderOptions(hic_highlight=(chromosome, start, end))` draws a translucent yellow box over that region on every Hi-C matrix (for example, around the gene being viewed). `HiCViewSpec` takes the same region as `highlight`. The box is a track with id `{prefix}highlight-{track}`; its look is set by `HIC_HIGHLIGHT_COLOR`, `HIC_HIGHLIGHT_OPACITY` and `HIC_HIGHLIGHT_STROKE_WIDTH`.
 - `HiCSpec` takes a `colorscale` argument (one of `HIC_COLORSCALES`; default "bupu").
 - `build_tracks(stanzas, options)` returns a `BuildResult`: the rendered tracks in hub order, a `SkippedTrack` entry for each track that couldn't be drawn, and `hic_found`. Each entry has the track name, label, type, parent (for multiWig members), a message for the hub's author, and a reason code (`url_check`, `refused_type`, `unsupported_type` or `empty_container`). Tracks hidden with `visibility hide` are not reported. Use it to build your own layout; `compile_track_stanzas` is now `build_tracks` followed by `gos.vertical`.
 - `RenderOptions` dataclass holding the rendering options below. Pass it as `options=` to `build_tracks` or `compile_track_stanzas`.
