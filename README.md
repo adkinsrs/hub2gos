@@ -123,7 +123,7 @@ AI coding assistants have been used in this project. This section says where, so
 
 **Written by the author, without AI:** the original parsing logic, the mapping of UCSC track types to Gosling encodings, and the package's architecture. This code was first written for [gEAR](https://github.com/IGS/gEAR) and then moved into this package.
 
-**Generated with AI assistants, then reviewed by the author (up to v0.3.0):** the CI/CD workflows (GitHub Actions, Codecov), the test boilerplate, and the documentation templates.
+**Generated with AI assistants, then reviewed by the author (up to v0.3.0):** the CI/CD workflows (GitHub Actions, Codecov), the test boilerplate, the documentation templates, and some occasional boilerplate code.
 
 **Written with Claude Code (Anthropic) under the author's direction (after v0.3.0):** the changes that bring gEAR's newer track handling into this package, and the tests for them. This includes:
 
