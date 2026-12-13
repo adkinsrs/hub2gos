@@ -20,6 +20,10 @@ TRACK_DEFAULT_HEIGHT = 50
 # aren't listed (e.g. UCSC's "pack" or "squish") use 1.0. "hide" always leaves the track out.
 DEFAULT_VISIBILITY_SCALE = {"dense": 1.0, "full": 1.5}
 
+# UCSC visibility values. A stanza without one is drawn as DEFAULT_STANZA_VISIBILITY.
+VALID_VISIBILITIES = ("hide", "dense", "squish", "pack", "full")
+DEFAULT_STANZA_VISIBILITY = "dense"
+
 # Color scales HiGlass accepts for matrix tracks (others will not render).
 HIC_COLORSCALES = ("viridis", "grey", "warm", "spectral", "cividis", "bupu", "rdbu", "hot", "pink")
 DEFAULT_HIC_COLORSCALE = "bupu"

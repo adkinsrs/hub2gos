@@ -540,3 +540,56 @@ class TestHiCHighlightOption:
     def test_invalid_highlight_raises(self):
         with pytest.raises(ValueError, match="hic_highlight"):
             RenderOptions(hic_highlight=("chr7", 200, 100))
+
+
+def _multiwig(visibility, member_visibility=None):
+    child_extra = {} if member_visibility is None else {"visibility": member_visibility}
+    container = {"track": "group", "container": "multiWig", "type": "bigWig",
+                 "shortLabel": "group", "longLabel": "group"}
+    if visibility is not None:
+        container["visibility"] = visibility
+    child = _stanza("child1", "bigWig", "https://example.com/c1.bw", parent="group")
+    child.pop("visibility")
+    child.update(child_extra)
+    return [container, child]
+
+
+class TestVisibilityOptions:
+    def test_multiwig_height_is_base_height_by_default(self):
+        view = build_tracks(_multiwig("full"), RenderOptions(height=40)).tracks[0].to_dict()
+        assert view["height"] == 40
+
+    @pytest.mark.parametrize("visibility,expected", [("dense", 40), ("full", 60), ("pack", 40)])
+    def test_scale_multiwig_height(self, visibility, expected):
+        options = RenderOptions(height=40, scale_multiwig_height=True)
+        view = build_tracks(_multiwig(visibility), options).tracks[0].to_dict()
+        assert view["height"] == expected
+
+    def test_scale_multiwig_height_uses_visibility_scale(self):
+        options = RenderOptions(height=40, scale_multiwig_height=True, visibility_scale={"full": 2.0})
+        assert build_tracks(_multiwig("full"), options).tracks[0].to_dict()["height"] == 80
+
+    def test_stanza_without_visibility_is_dense_by_default(self):
+        stanza = _stanza("bw1", "bigWig", "https://example.com/1.bw")
+        stanza.pop("visibility")
+        assert build_tracks([stanza], RenderOptions(height=40)).tracks[0].to_dict()["height"] == 40
+
+    def test_default_visibility_option(self):
+        stanza = _stanza("bw1", "bigWig", "https://example.com/1.bw")
+        stanza.pop("visibility")
+        result = build_tracks([stanza], RenderOptions(height=40, default_visibility="full"))
+        assert result.tracks[0].to_dict()["height"] == 60
+
+    def test_default_visibility_applies_to_multiwig_containers(self):
+        options = RenderOptions(height=40, scale_multiwig_height=True, default_visibility="full")
+        assert build_tracks(_multiwig(None), options).tracks[0].to_dict()["height"] == 60
+
+    def test_default_visibility_hide_leaves_unmarked_tracks_out(self):
+        stanza = _stanza("bw1", "bigWig", "https://example.com/1.bw")
+        stanza.pop("visibility")
+        result = build_tracks([stanza], RenderOptions(default_visibility="hide"))
+        assert result.tracks == [] and result.skipped == []
+
+    def test_invalid_default_visibility_raises(self):
+        with pytest.raises(ValueError, match="default_visibility"):
+            RenderOptions(default_visibility="expanded")

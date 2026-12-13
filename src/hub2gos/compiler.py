@@ -92,6 +92,7 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
         spec = TrackSpecFactory.create_track(
             stanza,
             type_map=type_map,
+            default_visibility=options.default_visibility,
             x_axis=options.x_axis,
             url_check=options.url_check,
             width=options.width,
@@ -128,7 +129,7 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
         if track.get("container") == "multiWig":
             multiwig_groups[track["track"]] = {
                 "stanza": track,
-                "visibility": track.get("visibility", "dense"),
+                "visibility": track.get("visibility", options.default_visibility),
                 "members_seen": 0,
                 "tracks": [],
                 "index": len(rendered_tracks)
@@ -178,9 +179,12 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
             skip(group["stanza"], SKIP_EMPTY_CONTAINER, message)
             continue
 
+        view_height = options.height
+        if options.scale_multiwig_height:
+            view_height *= options.visibility_scale.get(group["visibility"], 1.0)
         multiwig_view = MultiWigSpec(
             title=parent_id, ident=parent_id, visibility=group["visibility"],
-            width=options.width, height=options.height,
+            width=options.width, height=view_height,
         )
         for child_instance in group["tracks"]:
             multiwig_view.add_member(child_instance)

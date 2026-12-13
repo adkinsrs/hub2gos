@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field
 from types import MappingProxyType
 
 from .components import (
+    DEFAULT_STANZA_VISIBILITY,
     DEFAULT_URL_CHECK,
     DEFAULT_VISIBILITY_SCALE,
     DEFAULT_X_AXIS,
@@ -18,6 +19,7 @@ from .components import (
     TRACK_DEFAULT_HEIGHT,
     TRACK_DEFAULT_WIDTH,
     VALID_URL_CHECKS,
+    VALID_VISIBILITIES,
     VALID_X_AXES,
     TrackSpec,
 )
@@ -42,6 +44,10 @@ class RenderOptions:
             same hub can be drawn twice in one spec.
         visibility_scale (Mapping[str, float]): Visibility -> height factor for tracks (default: dense 1.0,
             full 1.5). Unlisted visibilities use 1.0. "hide" can't be listed; hidden tracks are always left out.
+        scale_multiwig_height (bool): Also apply visibility_scale to multiWig views, so a "full" container is
+            taller than a "dense" one. Defaults to False: multiWig views use the base height.
+        default_visibility (str): Visibility for a stanza with no "visibility" field (one of
+            VALID_VISIBILITIES). Defaults to "dense".
         hic_colorscale (str | None): HiGlass color scale for Hi-C tracks (see HIC_COLORSCALES). None uses
             "cividis" in colorblind mode and "bupu" otherwise.
         hic_highlight (tuple[str, int, int] | None): (chromosome, start, end) to draw as a translucent yellow
@@ -74,6 +80,8 @@ class RenderOptions:
     height: int = TRACK_DEFAULT_HEIGHT
     prefix: str = ""
     visibility_scale: Mapping[str, float] = field(default_factory=lambda: dict(DEFAULT_VISIBILITY_SCALE))
+    scale_multiwig_height: bool = False
+    default_visibility: str = DEFAULT_STANZA_VISIBILITY
     hic_colorscale: str | None = None
     hic_highlight: tuple[str, int, int] | None = None
     x_axis: str = DEFAULT_X_AXIS
@@ -90,6 +98,10 @@ class RenderOptions:
             raise ValueError("visibility_scale can't set 'hide'; hidden tracks are always left out.")
         if any(factor < 0 for factor in self.visibility_scale.values()):
             raise ValueError("visibility_scale factors must not be negative.")
+        if self.default_visibility not in VALID_VISIBILITIES:
+            raise ValueError(
+                f"default_visibility must be one of {', '.join(VALID_VISIBILITIES)}; got '{self.default_visibility}'."
+            )
         if self.hic_colorscale is not None and self.hic_colorscale not in HIC_COLORSCALES:
             raise ValueError(
                 f"hic_colorscale must be one of {', '.join(HIC_COLORSCALES)}; got '{self.hic_colorscale}'."
