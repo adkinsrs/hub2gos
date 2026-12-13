@@ -54,7 +54,7 @@ def main():
         stanzas,
         args.coords,
         x_axis=args.x_axis,
-        url_check="error" if args.strict_urls else "warn",
+        url_check="error" if args.strict_urls else "skip",
         colorblind=args.colorblind,
     )
     json_output = gos_view.to_json(indent=2)

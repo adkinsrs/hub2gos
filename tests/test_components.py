@@ -469,6 +469,7 @@ class TestUrlCheck:
         with pytest.raises(TrackUrlError, match="bed1"):
             spec.render()
 
-    def test_invalid_url_check_value_raises(self):
+    @pytest.mark.parametrize("value", ["ignore", "warn"])
+    def test_invalid_url_check_value_raises(self, value):
         with pytest.raises(ValueError, match="url_check"):
-            BigWigSpec(data_url=BIGWIG_URL, url_check="ignore")
+            BigWigSpec(data_url=BIGWIG_URL, url_check=value)

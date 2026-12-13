@@ -25,9 +25,9 @@ VALID_X_AXES = ("none", "top", "bottom")
 DEFAULT_X_AXIS = "none"
 
 # What to do when a data URL fails the check in TrackSpec.check_url():
-# "warn" logs a warning and leaves the track out, "error" raises TrackUrlError.
-VALID_URL_CHECKS = ("warn", "error")
-DEFAULT_URL_CHECK = "warn"
+# "skip" logs a warning and leaves the track out, "error" raises TrackUrlError.
+VALID_URL_CHECKS = ("skip", "error")
+DEFAULT_URL_CHECK = "skip"
 
 # Values of a gos_* hub field that count as "on".
 TRUTHY_VALUES = ("true", "yes", "1", "on")
@@ -58,7 +58,7 @@ class TrackSpec(ABC):
             ident (str): An identifier for the track. Defaults to the title if not provided.
             visibility (str): The visibility of the track ("full", "dense", "hide").
             x_axis (str): Where to draw the genomic x-axis: "none" (default), "top" or "bottom".
-            url_check (str): What to do when the data URL fails check_url(): "warn" (default) logs and
+            url_check (str): What to do when the data URL fails check_url(): "skip" (default) logs and
                 skips the track, "error" raises TrackUrlError.
             gos_options (dict): The track's "gos_*" hub fields, keyed by their full name (e.g. "gos_flip").
 
@@ -107,7 +107,7 @@ class TrackSpec(ABC):
         Only the URL text is checked; nothing is fetched.
 
         Returns:
-            bool: True if the URL passes. False if it fails and url_check is "warn" (a warning is logged).
+            bool: True if the URL passes. False if it fails and url_check is "skip" (a warning is logged).
 
         Raises:
             TrackUrlError: If the URL fails and url_check is "error".

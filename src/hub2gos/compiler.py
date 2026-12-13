@@ -49,7 +49,7 @@ def compile_track_stanzas(
         coords (str, optional): Initial genomic coordinates for the view, as "chr:start-end". Defaults to None.
         x_axis (str, optional): Where each track draws its genomic x-axis: "none" (default), "top" or "bottom".
         url_check (str, optional): What to do when a track's data URL can't be streamed by Gosling:
-            "warn" (default) logs a warning and leaves the track out, "error" raises TrackUrlError.
+            "skip" (default) logs a warning and leaves the track out, "error" raises TrackUrlError.
         colorblind (bool, optional): If True, replace the hub's track colors with COLORBLIND_PALETTE
             (in hub order) and draw Hi-C tracks with the "cividis" color scale. Defaults to False.
         palette (list[str], optional): Colors to use instead of the hub's, assigned in hub order and repeated
