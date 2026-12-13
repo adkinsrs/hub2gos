@@ -4,6 +4,11 @@ Welcome to hub2gos documentation!
 .. include:: ../../README.md
    :parser: myst_parser.sphinx_
 
+.. toctree::
+   :maxdepth: 2
+
+   user_guide
+
 CLI Reference
 =============
 
@@ -30,9 +35,17 @@ API Reference
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: hub2gos.exceptions
+   :members:
+   :show-inheritance:
+
 .. automodule:: hub2gos.factory
    :members:
    :undoc-members:
+   :show-inheritance:
+
+.. automodule:: hub2gos.options
+   :members:
    :show-inheritance:
 
 .. automodule:: hub2gos.parser

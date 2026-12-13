@@ -9,12 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A user guide on the documentation site (`docs/source/user_guide.md`) covering the Python workflow: loading hubs, `build_tracks` and `compile_track_stanzas`, every `RenderOptions` field, skipped-track reason codes, palette order, track type policy, Hi-C views, track ids, and the `gos_*` hub fields. The API reference now includes `hub2gos.options` and `hub2gos.exceptions`.
 - `HiCViewSpec` container: a square overlay view holding one Hi-C track, with id `{prefix}view-{track}`, so callers can overlay their own tracks (such as a highlighted region) on the matrix.
+- `RenderOptions(hic_highlight=(chromosome, start, end))` draws a translucent yellow box over that region on every Hi-C matrix (for example, around the gene being viewed). `HiCViewSpec` takes the same region as `highlight`. The box is a track with id `{prefix}highlight-{track}`; its look is set by `HIC_HIGHLIGHT_COLOR`, `HIC_HIGHLIGHT_OPACITY` and `HIC_HIGHLIGHT_STROKE_WIDTH`.
 - `HiCSpec` takes a `colorscale` argument (one of `HIC_COLORSCALES`; default "bupu").
-- `compile_track_stanzas` takes a keyword-only `x_axis` option ("none", "top" or "bottom"), and the CLI a matching `--x-axis` flag.
-- Colorblind mode: `compile_track_stanzas(colorblind=True)` (or `--colorblind`) replaces the hub's track colors with the Okabe-Ito palette (`COLORBLIND_PALETTE`), in hub order, and draws Hi-C tracks with the "cividis" color scale. A caller can pass its own `palette` instead; it repeats if there are more tracks than colors.
-- URL checks: each track's data URL must be an absolute http(s) URL and, for BigWig, BED, BAM and VCF tracks, end with the expected suffix (query strings are allowed). By default a failing track is left out with a warning; with `compile_track_stanzas(url_check="error")` or `--strict-urls` it raises `TrackUrlError` (a `ValueError` subclass).
+- `build_tracks(stanzas, options)` returns a `BuildResult`: the rendered tracks in hub order, a `SkippedTrack` entry for each track that couldn't be drawn, and `hic_found`. Each entry has the track name, label, type, parent (for multiWig members), a message for the hub's author, and a reason code (`url_check`, `refused_type`, `unsupported_type` or `empty_container`). Tracks hidden with `visibility hide` are not reported. Use it to build your own layout; `compile_track_stanzas` is now `build_tracks` followed by `gos.vertical`.
+- `RenderOptions` dataclass holding the rendering options below. Pass it as `options=` to `build_tracks` or `compile_track_stanzas`.
+- `RenderOptions.x_axis` ("none", "top" or "bottom"), and the CLI's matching `--x-axis` flag.
+- Layout options in `RenderOptions`: `width`, `height`, `prefix` (prepended to every track and view id, so one hub can be drawn twice in a spec), `hic_colorscale`, and `visibility_scale` (how each visibility scales the track height; default dense 1.0, full 1.5). `TrackSpec` and `ViewSpec` take matching `width` and `height` arguments, and `TrackSpec` takes `visibility_scale`.
+- `RenderOptions.scale_multiwig_height` applies `visibility_scale` to multiWig views too (off by default, so they keep the base height), and `RenderOptions.default_visibility` sets the visibility of a stanza with no `visibility` field (default "dense", as before).
+- Track type policy: `RenderOptions.builders` swaps in your own `TrackSpec` subclass for a track type (or adds a type), and `RenderOptions.refuse` leaves a type out with a reason, reported as `refused_type`. For example, `RenderOptions(refuse={"bam": "BAM tracks are too resource-intensive."})`.
+- Colorblind mode: `RenderOptions(colorblind=True)` (or `--colorblind`) replaces the hub's track colors with colorcet's `glasbey_cool` palette (`COLORBLIND_PALETTE`, the same one gEAR uses), in hub order, and draws Hi-C tracks with the "cividis" color scale. A caller can pass its own `palette` instead; it repeats if there are more tracks than colors. Colors follow hub order: every track of a supported, non-refused type except Hi-C takes the next color, even when it is hidden or fails the URL check, so two panels drawn from the same hub get the same colors.
+- URL checks: each track's data URL must be an absolute http(s) URL and, for BigWig, BED, BAM and VCF tracks, end with the expected suffix (query strings are allowed). By default (`url_check="skip"`) a failing track is logged and left out; with `RenderOptions(url_check="error")` or `--strict-urls` it raises `TrackUrlError` (a `ValueError` subclass).
 - All `gos_*` stanza fields reach the track spec as `gos_options`. BigInteract tracks read `gos_flip` to draw arcs downward.
+- `build_tracks`, `compile_track_stanzas`, `load_hub`, `RenderOptions`, `BuildResult`, `SkippedTrack` and the exceptions can be imported from `hub2gos` directly.
+- `validate_track_contents(stanzas, allowed_types=...)` accepts only the given track types (default: all supported types), so an application can reject a type, such as BAM, when a hub is uploaded.
 - `hub2gos.exceptions` module with `Hub2GosError` and `HubValidationError`. `HubValidationError` is also a `ValueError`, so existing `except ValueError` code keeps working.
 
 ### Changed
@@ -26,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `render()` checks the data URL before encoding; `get_encoding()` still builds the encoding without checks. MultiWig views leave out members whose URL fails, and are skipped if none are left.
 - Skipped tracks (unsupported type, hidden, failed URL check, empty MultiWig container) are logged with the track name and reason.
 - A stanza with no `track` field raises `HubValidationError` (still a `ValueError`).
+- New runtime dependency: `colorcet>=3.1.0` (no dependencies of its own), for the colorblind palette.
 - `quick_viewer.html` loads gosling.js 1.0.7 (was 1.0.6), the same version gEAR uses.
 
 ### Fixed

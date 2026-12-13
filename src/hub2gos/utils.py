@@ -63,3 +63,33 @@ def replace_node_by_id(node: dict | list, target_id: str, replacement: dict) -> 
     else:
         # Base case: primitive types (strings, ints, booleans)
         return node
+
+def check_region(region, name: str = "region") -> tuple[str, int, int]:
+    """
+    Check a genomic region given as (chromosome, start, end) and return it as a tuple.
+
+    The chromosome name is kept as written ("chr1" and "1" are different).
+
+    Args:
+        region: A (chromosome, start, end) sequence.
+        name (str): The option's name, used in the error message.
+
+    Returns:
+        tuple: (chromosome, start, end).
+
+    Raises:
+        ValueError: If region is not three items, the chromosome is empty, the positions are not
+            whole numbers, start is negative, or start is not before end.
+    """
+    try:
+        chromosome, start, end = region
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be (chromosome, start, end); got {region!r}.") from None
+    if not isinstance(chromosome, str) or not chromosome:
+        raise ValueError(f"{name} chromosome must be a non-empty string; got {chromosome!r}.")
+    for value in (start, end):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError(f"{name} start and end must be whole numbers; got {start!r} and {end!r}.")
+    if start < 0 or start >= end:
+        raise ValueError(f"{name} must have 0 <= start < end; got {start} and {end}.")
+    return chromosome, start, end
