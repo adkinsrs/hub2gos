@@ -26,10 +26,10 @@ from .components import (
 from .utils import check_region
 
 # Reason codes for SkippedTrack.reason. Callers can use them to decide what to show users.
-SKIP_URL_CHECK = "url_check"                # the data URL can't be streamed by Gosling; the hub author should fix it
-SKIP_REFUSED_TYPE = "refused_type"          # the caller refused the track type (RenderOptions.refuse)
-SKIP_UNSUPPORTED_TYPE = "unsupported_type"  # hub2gos has no builder for the track type
-SKIP_EMPTY_CONTAINER = "empty_container"    # a multiWig container with no tracks that could be drawn
+SKIP_URL_CHECK = "url_check"                #: The data URL can't be streamed by Gosling; the hub author should fix it.
+SKIP_REFUSED_TYPE = "refused_type"          #: The caller refused the track type (RenderOptions.refuse).
+SKIP_UNSUPPORTED_TYPE = "unsupported_type"  #: hub2gos has no builder for the track type.
+SKIP_EMPTY_CONTAINER = "empty_container"    #: A multiWig container with no tracks that could be drawn.
 
 
 @dataclass(frozen=True)
