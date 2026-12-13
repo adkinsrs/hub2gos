@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -27,16 +26,16 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=a95f357e85573c9b56d5"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=e259d695"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
@@ -47,6 +46,7 @@
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Changelog" href="changelog.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.3" />
   
@@ -96,7 +96,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -147,7 +147,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -158,15 +158,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -177,7 +177,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -186,7 +186,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -202,7 +202,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -237,15 +237,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -287,7 +287,7 @@
 <h2>hub2gos<a class="headerlink" href="#hub2gos" title="Link to this heading">#</a></h2>
 <p><a class="reference external" href="https://pypi.org/project/hub2gos/"><img alt="PyPI Version" src="https://img.shields.io/pypi/v/hub2gos" /></a> <a class="reference external" href="https://pypi.org/project/hub2gos/"><img alt="Supported Python Versions" src="https://img.shields.io/pypi/pyversions/hub2gos" /></a> <a class="reference external" href="https://github.com/adkinsrs/hub2gos/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/adkinsrs/hub2gos" /></a></p>
 <p><a class="reference external" href="https://github.com/adkinsrs/hub2gos/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/adkinsrs/hub2gos/actions/workflows/test.yml/badge.svg" /></a> <a class="reference external" href="https://codecov.io/github/adkinsrs/hub2gos"><img alt="codecov" src="https://codecov.io/github/adkinsrs/hub2gos/graph/badge.svg?token=8AXL4214PT" /></a></p>
-<p>Transpiler to map a UCSC Trackhub configuration to a Gosling spec</p>
+<p>Transpiler to map a <a class="reference external" href="https://genome.ucsc.edu/goldenpath/help/hgTrackHubHelp.html">UCSC Trackhub</a> configuration to a <a class="reference external" href="https://gosling-lang.org/docs/">Gosling spec</a></p>
 <section id="installation">
 <h3>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h3>
 <p>Install the package directly from PyPI:</p>
@@ -301,11 +301,21 @@
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>hub2gos.cli<span class="w"> </span>path/to/hub.txt
 </pre></div>
 </div>
-<p>hub2gos supports both the standard UCSC Trackhub mode and the useOneFile mode.</p>
+<p>hub2gos supports both the standard <a class="reference external" href="https://genome.ucsc.edu/goldenpath/help/hgTrackHubHelp.html#Setup">UCSC Trackhub mode</a> and the <a class="reference external" href="https://genome.ucsc.edu/goldenpath/help/hgTracksHelp.html#UseOneFile">useOneFile mode</a>.</p>
+</section>
+<section id="running-with-docker">
+<h3>Running with Docker<a class="headerlink" href="#running-with-docker" title="Link to this heading">#</a></h3>
+<p>The hub2gos tool can also be run in a Docker container.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-v<span class="w"> </span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span>:/data<span class="w"> </span>ghcr.io/adkinsrs/hub2gos<span class="w"> </span>/data/hub.txt
+</pre></div>
+</div>
 </section>
 <section id="cli-usage">
 <h3>CLI Usage<a class="headerlink" href="#cli-usage" title="Link to this heading">#</a></h3>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY] [-v] hub_file
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY]
+                             [--x-axis {none,top,bottom}] [--colorblind]
+                             [--strict-urls] [-v]
+                             hub_file
 
 Convert UCSC TrackHub track information to a Gosling Spec
 
@@ -316,14 +326,38 @@ options:
   -h, --help            show this help message and exit
   -o, --output OUTPUT   Output JSON file path (prints to stdout if omitted)
   -c, --coords COORDS   Optional coordinates to set starting domain of tracks.
-                        Must be in the format &#39;chr:start-end&#39; (e.g., &#39;chr1:1000000-2000000&#39;)
+                        Must be in the format 'chr:start-end' (e.g., 'chr1:1000000-2000000')
   -a, --assembly ASSEMBLY
-                        Optional genome assembly (e.g., &#39;hg38&#39;, &#39;mm10&#39;).
+                        Optional genome assembly (e.g., 'hg38', 'mm10').
                         If not provided, will throw an error in standard mode.
                         This value is not used in useOneFile mode.
+  --x-axis {none,top,bottom}
+                        Where each track draws its genomic x-axis (default: none)
+  --colorblind          Replace the hub's track colors with a colorblind-friendly palette,
+                        and use the 'cividis' color scale for Hi-C tracks
+  --strict-urls         Stop with an error when a track's data URL can't be streamed by Gosling,
+                        instead of warning and leaving the track out
   -v, --verbose         Enable detailed logging output
 </pre></div>
 </div>
+</section>
+<section id="scope-and-limitations">
+<h3>Scope and Limitations<a class="headerlink" href="#scope-and-limitations" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">hub2gos</span></code> is designed to be a rapid bootstrapping tool, not a comprehensive layout engine or validator.</p>
+<p><strong>What it does:</strong></p>
+<ul class="simple">
+<li><p><strong>Automates the boilerplate:</strong> It handles the heavy lifting of translating UCSC track hub syntax into Gosling JSON.</p></li>
+<li><p><strong>Creates a baseline:</strong> It generates a standard, vertical layout of your tracks to get your visualization up and running quickly.</p></li>
+</ul>
+<p><strong>What it does NOT do:</strong></p>
+<ul class="simple">
+<li><p><strong>Validate data paths:</strong> The parser maps the data URLs and file paths exactly as they appear in your track hub files. It does not ping servers or verify that the underlying bigWig or related files actually exist.  You will need to view the visualization to confirm that.
+It does check the URL text: each track’s URL must be an absolute <code class="docutils literal notranslate"><span class="pre">http://</span></code> or <code class="docutils literal notranslate"><span class="pre">https://</span></code> URL and, for file types with a suffix in the table below, end with that suffix. A track that fails is left out with a warning, or stops the run with <code class="docutils literal notranslate"><span class="pre">--strict-urls</span></code>.</p></li>
+<li><p><strong>Generate complex layouts:</strong> It will not automatically build highly customized, bespoke mappings or circular views.</p></li>
+<li><p><strong>Genomic annotation tracks</strong> hub2gos does not assume or provide genomic annotation tracks to compare to your tracks. If you want to view an annotation, add a track with a BigBed file (with a .bed.gz path for the “gos_url” property + tabix file)</p></li>
+</ul>
+<p><strong>The Intended Workflow:</strong>
+Use <code class="docutils literal notranslate"><span class="pre">hub2gos</span></code> to generate the initial JSON specification, and then manually adjust the resulting file to tweak colors, configure complex layouts, or refine the visualizations to your exact needs. There is a quick Gosling visualization tool called <a class="reference internal" href="#./quick_viewer.html"><span class="xref myst">quick_viewer.html</span></a> that you can use in a browser… just paste the JSON and click the button.</p>
 </section>
 <section id="input-data-specifications-compression-rules">
 <h3>Input Data Specifications &amp; Compression Rules<a class="headerlink" href="#input-data-specifications-compression-rules" title="Link to this heading">#</a></h3>
@@ -380,6 +414,7 @@ options:
 </tbody>
 </table>
 </div>
+<p>BigInteract and HiC tracks point at HiGlass tilesets, so only the URL scheme is checked for them. Set <code class="docutils literal notranslate"><span class="pre">gos_flip</span> <span class="pre">on</span></code> in a BigInteract stanza to draw its arcs downward.</p>
 <blockquote>
 <div><p>⚠️ <strong>Performance Note on BAM Tracks:</strong> While natively supported by Gosling, rendering BAM files over a broad genomic coordinate range can degrade client-side performance. For better performance, consider converting BAM files to BigWig (for depth density) or BigBed/BED (for structural mutations) during your server pipeline staging.</p>
 </div></blockquote>
@@ -393,6 +428,31 @@ options:
 <li><p>For any track type that recommends serving files on a HiGlass server, you can peruse the <a class="reference external" href="https://docs.higlass.io/">HiGlass documentation</a> to learn how to set up a HiGlass server, aggregate files with Clodius, and ingest them into HiGlass.</p></li>
 </ol>
 </section>
+</section>
+<section id="citations">
+<h3>Citations<a class="headerlink" href="#citations" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>S. LYi, Q. Wang, F. Lekschas and N. Gehlenborg, “Gosling: A Grammar-based Toolkit for Scalable and Interactive Genomics Data Visualization,” in IEEE Transactions on Visualization and Computer Graphics, vol. 28, no. 1, pp. 140-150, Jan. 2022, doi: 10.1109/TVCG.2021.3114876.
+keywords: {Genomics;Bioinformatics;Data visualization;Tools;Grammar;Biological cells;Visualization;Genomics;declarative specification;visualization grammar},</p></li>
+<li><p>Brian J. Raney, Timothy R. Dreszer, Galt P. Barber, Hiram Clawson, Pauline A. Fujita, Ting Wang, Ngan Nguyen, Benedict Paten, Ann S. Zweig, Donna Karolchik, W. James Kent, Track data hubs enable visualization of user-defined genome-wide annotations on the UCSC Genome Browser, Bioinformatics, Volume 30, Issue 7, April 2014, Pages 1003–1005, https://doi.org/10.1093/bioinformatics/btt637</p></li>
+</ul>
+</section>
+<section id="ai-disclosure">
+<h3>AI Disclosure<a class="headerlink" href="#ai-disclosure" title="Link to this heading">#</a></h3>
+<p>AI coding assistants have been used in this project. This section says where, so readers can judge the code accordingly.</p>
+<p><strong>Written by the author, without AI:</strong> the original parsing logic, the mapping of UCSC track types to Gosling encodings, and the package’s architecture. This code was first written for <a class="reference external" href="https://github.com/IGS/gEAR">gEAR</a> and then moved into this package.</p>
+<p><strong>Generated with AI assistants, then reviewed by the author (up to v0.3.0):</strong> the CI/CD workflows (GitHub Actions, Codecov), the test boilerplate, the documentation templates, and some occasional boilerplate code.</p>
+<p><strong>Written with Claude Code (Anthropic) under the author’s direction (after v0.3.0):</strong> the changes that bring gEAR’s newer track handling into this package, and the tests for them. This includes:</p>
+<ul class="simple">
+<li><p>the URL checks, colorblind mode, x-axis option, and <code class="docutils literal notranslate"><span class="pre">HiCViewSpec</span></code>;</p></li>
+<li><p>the BigInteract update and the <code class="docutils literal notranslate"><span class="pre">gos_*</span></code> field pass-through;</p></li>
+<li><p>the VCF and <code class="docutils literal notranslate"><span class="pre">fetch_trackdb_path</span></code> fixes;</p></li>
+<li><p>the validation errors;</p></li>
+<li><p>the matching CHANGELOG and README text;</p></li>
+<li><p>the agent instructions in <code class="docutils literal notranslate"><span class="pre">.claude/</span></code>.</p></li>
+</ul>
+<p>The author chose what to port and how it should behave (for example, keeping BAM support and leaving gene highlights to gEAR), and reviewed the changes. Commits written this way carry a <code class="docutils literal notranslate"><span class="pre">Co-Authored-By:</span> <span class="pre">Claude</span></code> trailer, so <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">log</span></code> shows which ones they are. The one exception is the commit that added <code class="docutils literal notranslate"><span class="pre">.claude/</span></code>, which has no trailer.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">.claude/</span></code> directory holds the instructions given to the AI agent, including the rules it must follow. For example, a bug fix starts with a failing test, and the spec must match the hub as written.</p>
 </section>
 </section>
 </section>
@@ -411,13 +471,23 @@ options:
 <p>Takes parsed UCSC Trackhub file track stanzas and returns a vertical Gosling View containing all tracks and containers.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="hub2gos.compiler.compile_track_stanzas">
-<span class="sig-prename descclassname"><span class="pre">hub2gos.compiler.</span></span><span class="sig-name descname"><span class="pre">compile_track_stanzas</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">track_descriptors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coords</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.compiler.compile_track_stanzas" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">hub2gos.compiler.</span></span><span class="sig-name descname"><span class="pre">compile_track_stanzas</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">track_descriptors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coords</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'none'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'warn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colorblind</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">palette</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.compiler.compile_track_stanzas" title="Link to this definition">#</a></dt>
 <dd><p>Compiles a list of UCSC Trackhub track stanzas into a vertical Gosling View.</p>
+<p>Tracks keep the hub’s order. MultiWig children are drawn in their parent’s place, and Hi-C tracks
+are wrapped in a square HiCViewSpec.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>track_descriptors</strong> (<em>list</em>) – A list of dictionaries, each representing a UCSC Trackhub track stanza.</p></li>
-<li><p><strong>coords</strong> (<em>str</em><em>, </em><em>optional</em>) – A string representing the initial genomic coordinates for the view in the format (chromosome, start, end). Defaults to None.</p></li>
+<li><p><strong>coords</strong> (<em>str</em><em>, </em><em>optional</em>) – Initial genomic coordinates for the view, as “chr:start-end”. Defaults to None.</p></li>
+<li><p><strong>x_axis</strong> (<em>str</em><em>, </em><em>optional</em>) – Where each track draws its genomic x-axis: “none” (default), “top” or “bottom”.</p></li>
+<li><p><strong>url_check</strong> (<em>str</em><em>, </em><em>optional</em>) – What to do when a track’s data URL can’t be streamed by Gosling:
+“warn” (default) logs a warning and leaves the track out, “error” raises TrackUrlError.</p></li>
+<li><p><strong>colorblind</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, replace the hub’s track colors with COLORBLIND_PALETTE
+(in hub order) and draw Hi-C tracks with the “cividis” color scale. Defaults to False.</p></li>
+<li><p><strong>palette</strong> (<em>list</em><em>[</em><em>str</em><em>]</em><em>, </em><em>optional</em>) – Colors to use instead of the hub’s, assigned in hub order and repeated
+if there are more tracks than colors. Takes precedence over colorblind’s palette, but colorblind
+still sets the Hi-C color scale.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -425,6 +495,9 @@ options:
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>gos.View</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>TrackUrlError</strong> – If url_check is “error” and a track’s data URL fails the check.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -451,11 +524,16 @@ options:
 <p id="module-hub2gos.components">Handles Gosling Track configurations for different data types (BigWig, BED, BigInteract).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="hub2gos.components.BamSpec">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">BamSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BamSpec" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">BamSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'none'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'warn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gos_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BamSpec" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#hub2gos.components.TrackSpec" title="hub2gos.components.TrackSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrackSpec</span></code></a></p>
 <p>This class is a work in progress and may not be fully functional.</p>
 <p>Represents a Gosling Track specification for BAM (Binary Alignment/Map) files.
 An index file is required for this track type and is assumed to be located at the same URL with a .bai extension.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hub2gos.components.BamSpec.URL_EXTENSIONS">
+<span class="sig-name descname"><span class="pre">URL_EXTENSIONS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('.bam',)</span></span><a class="headerlink" href="#hub2gos.components.BamSpec.URL_EXTENSIONS" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.components.BamSpec.get_encoding">
 <span class="sig-name descname"><span class="pre">get_encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_child</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BamSpec.get_encoding" title="Link to this definition">#</a></dt>
@@ -482,11 +560,16 @@ An index file is required for this track type and is assumed to be located at th
 
 <dl class="py class">
 <dt class="sig sig-object py" id="hub2gos.components.BedSpec">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">BedSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BedSpec" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">BedSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'none'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'warn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gos_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BedSpec" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#hub2gos.components.TrackSpec" title="hub2gos.components.TrackSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrackSpec</span></code></a></p>
 <p>Represents a Gosling Track specification for BED files.
 Since BigBed files are not directly supported in Gosling, this method uses a gzipped BED file for visualization.
 An index file is required for this track type and is assumed to be located at the same URL with a BGZF-formatted .tbi extension.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hub2gos.components.BedSpec.URL_EXTENSIONS">
+<span class="sig-name descname"><span class="pre">URL_EXTENSIONS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('.bed.gz',)</span></span><a class="headerlink" href="#hub2gos.components.BedSpec.URL_EXTENSIONS" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.components.BedSpec.get_encoding">
 <span class="sig-name descname"><span class="pre">get_encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_child</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BedSpec.get_encoding" title="Link to this definition">#</a></dt>
@@ -513,10 +596,11 @@ An index file is required for this track type and is assumed to be located at th
 
 <dl class="py class">
 <dt class="sig sig-object py" id="hub2gos.components.BigInteractSpec">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">BigInteractSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BigInteractSpec" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">BigInteractSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'none'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'warn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gos_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BigInteractSpec" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#hub2gos.components.TrackSpec" title="hub2gos.components.TrackSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrackSpec</span></code></a></p>
 <p>Represents a Gosling Track specification for BigInteract (chromatin interaction) files.
 This class is designed to handle BigInteract data visualization using a BEDDB-formatted file, which is typically stored on a HiGlass server.</p>
+<p>Arcs are drawn in the track color. Set “gos_flip on” in the stanza to draw them downward.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.components.BigInteractSpec.get_encoding">
 <span class="sig-name descname"><span class="pre">get_encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_child</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BigInteractSpec.get_encoding" title="Link to this definition">#</a></dt>
@@ -544,9 +628,14 @@ Since BigInteract files are only compatible with UCSC, this method uses a BEDDB-
 
 <dl class="py class">
 <dt class="sig sig-object py" id="hub2gos.components.BigWigSpec">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">BigWigSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BigWigSpec" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">BigWigSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'none'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'warn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gos_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BigWigSpec" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#hub2gos.components.TrackSpec" title="hub2gos.components.TrackSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrackSpec</span></code></a></p>
 <p>Represents a Gosling Track specification for BigWig files.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hub2gos.components.BigWigSpec.URL_EXTENSIONS">
+<span class="sig-name descname"><span class="pre">URL_EXTENSIONS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('.bw',</span> <span class="pre">'.bigwig')</span></span><a class="headerlink" href="#hub2gos.components.BigWigSpec.URL_EXTENSIONS" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.components.BigWigSpec.get_encoding">
 <span class="sig-name descname"><span class="pre">get_encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_child</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.BigWigSpec.get_encoding" title="Link to this definition">#</a></dt>
@@ -573,10 +662,11 @@ Since BigInteract files are only compatible with UCSC, this method uses a BEDDB-
 
 <dl class="py class">
 <dt class="sig sig-object py" id="hub2gos.components.HiCSpec">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">HiCSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.HiCSpec" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">HiCSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colorscale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bupu'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.HiCSpec" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#hub2gos.components.TrackSpec" title="hub2gos.components.TrackSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrackSpec</span></code></a></p>
 <p>Represents a Gosling Track specification for HiC (chromatin interaction) files.
 This class is designed to handle HiC data visualization using a cooler-formatted file, which is typically stored on a HiGlass server.</p>
+<p>The matrix is colored by contact value with a HiGlass color scale (see HIC_COLORSCALES) rather than the track color.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.components.HiCSpec.get_encoding">
 <span class="sig-name descname"><span class="pre">get_encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_child</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.HiCSpec.get_encoding" title="Link to this definition">#</a></dt>
@@ -604,13 +694,37 @@ Since HiC files are only compatible with UCSC, this method uses a cooler-formatt
 
 <dl class="py class">
 <dt class="sig sig-object py" id="hub2gos.components.TrackSpec">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">TrackSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.TrackSpec" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">TrackSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'none'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'warn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gos_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.TrackSpec" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></p>
 <p>Abstract base class for Gosling Track specifications. Subclasses should implement the get_encoding method to define how the track is rendered.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hub2gos.components.TrackSpec.URL_EXTENSIONS">
+<span class="sig-name descname"><span class="pre">URL_EXTENSIONS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></span><a class="headerlink" href="#hub2gos.components.TrackSpec.URL_EXTENSIONS" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="hub2gos.components.TrackSpec.check_url">
+<span class="sig-name descname"><span class="pre">check_url</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.TrackSpec.check_url" title="Link to this definition">#</a></dt>
+<dd><p>Check that Gosling can stream the data URL: an http(s) URL whose path ends with an expected extension.</p>
+<p>Only the URL text is checked; nothing is fetched.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if the URL passes. False if it fails and url_check is “warn” (a warning is logged).</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>TrackUrlError</strong> – If the URL fails and url_check is “error”.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.components.TrackSpec.get_encoding">
 <span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_child</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.TrackSpec.get_encoding" title="Link to this definition">#</a></dt>
 <dd><p>Abstract method to be implemented by subclasses to return the Gosling encoding for the track.</p>
+<p>This builds the encoding only. It does not check visibility or the data URL; render() does.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -632,16 +746,19 @@ Since HiC files are only compatible with UCSC, this method uses a cooler-formatt
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.components.TrackSpec.render">
 <span class="sig-name descname"><span class="pre">render</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.TrackSpec.render" title="Link to this definition">#</a></dt>
-<dd><p>Renders the track encoding if the visibility is not set to “hide”.</p>
+<dd><p>Renders the track encoding if the track is visible and its data URL passes check_url().</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>prefix</strong> (<em>str</em>) – A prefix to be added to the track ID.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The Gosling Track object if visibility is not “hide”, otherwise</p>
+<dd class="field-even"><p>The Gosling Track object, or None if the track is hidden or its URL failed the check.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>gos.Track or None</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>TrackUrlError</strong> – If the URL fails the check and url_check is “error”.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -650,11 +767,17 @@ Since HiC files are only compatible with UCSC, this method uses a cooler-formatt
 
 <dl class="py class">
 <dt class="sig sig-object py" id="hub2gos.components.VcfSpec">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">VcfSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.VcfSpec" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">VcfSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'steelblue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'none'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'warn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gos_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.VcfSpec" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#hub2gos.components.TrackSpec" title="hub2gos.components.TrackSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrackSpec</span></code></a></p>
 <p>This class is a work in progress and may not be fully functional.</p>
-<p>Represents a Gosling Track specification for VCF (Variant Call Format) files.  The file must be gzipped
+<p>Represents a Gosling Track specification for VCF (Variant Call Format) files, drawn as one row of points
+at each variant’s position. The file must be gzipped
 An index file is required for this track type and is assumed to be located at the same URL with a BGZF-formatted .tbi extension.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hub2gos.components.VcfSpec.URL_EXTENSIONS">
+<span class="sig-name descname"><span class="pre">URL_EXTENSIONS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('.vcf.gz',)</span></span><a class="headerlink" href="#hub2gos.components.VcfSpec.URL_EXTENSIONS" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.components.VcfSpec.get_encoding">
 <span class="sig-name descname"><span class="pre">get_encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_child</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.VcfSpec.get_encoding" title="Link to this definition">#</a></dt>
@@ -679,7 +802,45 @@ An index file is required for this track type and is assumed to be located at th
 
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="hub2gos.components.is_truthy">
+<span class="sig-prename descclassname"><span class="pre">hub2gos.components.</span></span><span class="sig-name descname"><span class="pre">is_truthy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.components.is_truthy" title="Link to this definition">#</a></dt>
+<dd><p>Interpret a hub field value such as “true”, “yes” or “1” as a boolean.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
 <p id="module-hub2gos.containers">Handles Gosling specialty View configurations (i.e. grouping multiple tracks into a single view).</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="hub2gos.containers.HiCViewSpec">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.containers.</span></span><span class="sig-name descname"><span class="pre">HiCViewSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.containers.HiCViewSpec" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#hub2gos.containers.ViewSpec" title="hub2gos.containers.ViewSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">ViewSpec</span></code></a></p>
+<p>A square view holding one Hi-C track.</p>
+<p>The view is a Gosling overlay with the Hi-C matrix as its only track, so a caller can append
+tracks of its own, such as a highlighted region, to the view’s “tracks” list. Find the view
+by its id, “{prefix}view-{ident}”.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="hub2gos.containers.HiCViewSpec.render">
+<span class="sig-name descname"><span class="pre">render</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.containers.HiCViewSpec.render" title="Link to this definition">#</a></dt>
+<dd><p>Renders the Hi-C track as a square overlay view.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>prefix</strong> (<em>str</em>) – A prefix to be added to the view’s and the track’s identifiers.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Gosling overlay object, or None if the view is hidden or the track’s URL failed the check.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If the view does not hold exactly one HiCSpec member.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="hub2gos.containers.MultiWigSpec">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hub2gos.containers.</span></span><span class="sig-name descname"><span class="pre">MultiWigSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ident</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.containers.MultiWigSpec" title="Link to this definition">#</a></dt>
@@ -694,7 +855,8 @@ An index file is required for this track type and is assumed to be located at th
 <dd class="field-odd"><p><strong>prefix</strong> (<em>str</em>) – A prefix to be added to the view’s identifier.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A Gosling overlay object representing the view, or None if the view is hidden.</p>
+<dd class="field-even"><p>A Gosling overlay object representing the view, or None if the view is hidden
+or none of its members could be drawn.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -722,11 +884,20 @@ An index file is required for this track type and is assumed to be located at th
 <p>Factory class to create Gosling TrackSpec instances based on UCSC Trackhub track stanzas.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="hub2gos.factory.TrackSpecFactory.create_track">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create_track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stanza</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.factory.TrackSpecFactory.create_track" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create_track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stanza</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.factory.TrackSpecFactory.create_track" title="Link to this definition">#</a></dt>
 <dd><p>Create a Gosling TrackSpec instance based on the provided UCSC Trackhub track stanza.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stanza</strong> (<em>dict</em>) – A parsed track stanza.</p></li>
+<li><p><strong>**options</strong> – Extra keyword arguments for the TrackSpec constructor, such as x_axis or url_check.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The spec instance, or None if the track type is not supported.</p>
+</dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">getattr</span></code></span></p>
+<dd class="field-odd"><p><a class="reference internal" href="#hub2gos.components.TrackSpec" title="hub2gos.components.TrackSpec">TrackSpec</a> or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -774,6 +945,9 @@ An index file is required for this track type and is assumed to be located at th
 <dd class="field-even"><p><strong>ValueError</strong> – If the assembly is not found or trackDb entry is missing.</p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>Each stanza starts with “genome &lt;assembly&gt;” and ends at a blank line; “trackDb” may be
+on any line of the stanza. The assembly name must match exactly.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -795,7 +969,8 @@ An index file is required for this track type and is assumed to be located at th
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>ValueError</strong> – If assembly is missing in standard mode or parsing fails.</p></li>
+<li><p><strong>HubValidationError</strong> – If the hub or its track stanzas fail validation.</p></li>
+<li><p><strong>ValueError</strong> – If assembly is missing in standard mode, or the assembly is not in genomes.txt.</p></li>
 <li><p><strong>FileNotFoundError</strong> – If required files are not found.</p></li>
 </ul>
 </dd>
@@ -870,16 +1045,16 @@ Track stanzas begin with ‘track &lt;name&gt;’ and are separated by blank lin
 <dl class="py function">
 <dt class="sig sig-object py" id="hub2gos.parser.validate_hub_contents">
 <span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">validate_hub_contents</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hub_json</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.validate_hub_contents" title="Link to this definition">#</a></dt>
-<dd><p>Validate the contents of a UCSC Trackhub hub.txt file and its track stanzas.</p>
+<dd><p>Validate the metadata of a UCSC Trackhub hub.txt file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>hub_json</strong> (<em>dict</em>) – Dictionary containing hub metadata.</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>True if the hub contents are valid, False otherwise.</p>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>HubValidationError</strong> – With a message for the hub’s author if validation fails.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>bool</p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -888,15 +1063,16 @@ Track stanzas begin with ‘track &lt;name&gt;’ and are separated by blank lin
 <dt class="sig sig-object py" id="hub2gos.parser.validate_track_contents">
 <span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">validate_track_contents</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">track_stanzas</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.validate_track_contents" title="Link to this definition">#</a></dt>
 <dd><p>Validate the contents of track stanzas parsed from a UCSC Trackhub.</p>
+<p>A null “container” or “parent” value is removed from its stanza.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>track_stanzas</strong> (<em>list</em>) – List of dictionaries, each representing a track stanza.</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>True if all track stanzas are valid, False otherwise.</p>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>HubValidationError</strong> – With a message for the hub’s author naming the track and the problem.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>bool</p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -976,7 +1152,7 @@ Returns the node if found, otherwise returns None.</p>
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -992,12 +1168,16 @@ Returns the node if found, otherwise returns None.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos">hub2gos</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#quickstart">Quickstart</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#running-with-docker">Running with Docker</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cli-usage">CLI Usage</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-and-limitations">Scope and Limitations</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#input-data-specifications-compression-rules">Input Data Specifications &amp; Compression Rules</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-formats-compression-matrices">Supported Formats &amp; Compression Matrices</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#crucial-constraints">Crucial Constraints</a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#citations">Citations</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ai-disclosure">AI Disclosure</a></li>
 </ul>
 </li>
 </ul>
@@ -1010,10 +1190,12 @@ Returns the node if found, otherwise returns None.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.compiler.compile_track_stanzas"><code class="docutils literal notranslate"><span class="pre">compile_track_stanzas()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.compiler.zoom_view_to_domain"><code class="docutils literal notranslate"><span class="pre">zoom_view_to_domain()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BamSpec"><code class="docutils literal notranslate"><span class="pre">BamSpec</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BamSpec.URL_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">BamSpec.URL_EXTENSIONS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BamSpec.get_encoding"><code class="docutils literal notranslate"><span class="pre">BamSpec.get_encoding()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BedSpec"><code class="docutils literal notranslate"><span class="pre">BedSpec</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BedSpec.URL_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">BedSpec.URL_EXTENSIONS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BedSpec.get_encoding"><code class="docutils literal notranslate"><span class="pre">BedSpec.get_encoding()</span></code></a></li>
 </ul>
 </li>
@@ -1022,6 +1204,7 @@ Returns the node if found, otherwise returns None.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BigWigSpec"><code class="docutils literal notranslate"><span class="pre">BigWigSpec</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BigWigSpec.URL_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">BigWigSpec.URL_EXTENSIONS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.BigWigSpec.get_encoding"><code class="docutils literal notranslate"><span class="pre">BigWigSpec.get_encoding()</span></code></a></li>
 </ul>
 </li>
@@ -1030,12 +1213,20 @@ Returns the node if found, otherwise returns None.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.TrackSpec"><code class="docutils literal notranslate"><span class="pre">TrackSpec</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.TrackSpec.URL_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">TrackSpec.URL_EXTENSIONS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.TrackSpec.check_url"><code class="docutils literal notranslate"><span class="pre">TrackSpec.check_url()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.TrackSpec.get_encoding"><code class="docutils literal notranslate"><span class="pre">TrackSpec.get_encoding()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.TrackSpec.render"><code class="docutils literal notranslate"><span class="pre">TrackSpec.render()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.VcfSpec"><code class="docutils literal notranslate"><span class="pre">VcfSpec</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.VcfSpec.URL_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">VcfSpec.URL_EXTENSIONS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.VcfSpec.get_encoding"><code class="docutils literal notranslate"><span class="pre">VcfSpec.get_encoding()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.components.is_truthy"><code class="docutils literal notranslate"><span class="pre">is_truthy()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.containers.HiCViewSpec"><code class="docutils literal notranslate"><span class="pre">HiCViewSpec</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.containers.HiCViewSpec.render"><code class="docutils literal notranslate"><span class="pre">HiCViewSpec.render()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.containers.MultiWigSpec"><code class="docutils literal notranslate"><span class="pre">MultiWigSpec</span></code></a><ul class="nav section-nav flex-column">
@@ -1091,8 +1282,8 @@ Returns the node if found, otherwise returns None.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1113,7 +1304,6 @@ Returns the node if found, otherwise returns None.</p>
 
   <p class="sphinx-version">
     Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.0.4.
-    <br/>
   </p>
 </div>
       
@@ -1126,7 +1316,7 @@ Returns the node if found, otherwise returns None.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.19.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
