@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `HiCViewSpec` container: a square overlay view holding one Hi-C track, with id `{prefix}view-{track}`, so callers can overlay their own tracks (such as a highlighted region) on the matrix.
+- `HiCSpec` takes a `colorscale` argument (one of `HIC_COLORSCALES`; default "bupu").
 - `compile_track_stanzas` takes a keyword-only `x_axis` option ("none", "top" or "bottom"), and the CLI a matching `--x-axis` flag.
 - URL checks: each track's data URL must be an absolute http(s) URL and, for BigWig, BED, BAM and VCF tracks, end with the expected suffix (query strings are allowed). By default a failing track is left out with a warning; with `compile_track_stanzas(url_check="error")` or `--strict-urls` it raises `TrackUrlError` (a `ValueError` subclass).
 - All `gos_*` stanza fields reach the track spec as `gos_options`. BigInteract tracks read `gos_flip` to draw arcs downward.
@@ -19,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** the default x-axis is now "none" on every track (was "top"). Use `x_axis="top"` or `--x-axis top` for the old look.
 - **Breaking:** `validate_hub_contents` and `validate_track_contents` now return `None` and raise `HubValidationError` with a message for the hub's author, instead of logging and returning `False`.
 - BigInteract arcs use the track color as a stroke with width 1, and the data source reads the chromosome (column 0) as well as the strand. Ported from gEAR.
+- Hi-C tracks are wrapped in a `HiCViewSpec`, so their top-level id is `view-{track}` (the track inside keeps `track-{track}`) and the title moves to the view.
 - `render()` checks the data URL before encoding; `get_encoding()` still builds the encoding without checks. MultiWig views leave out members whose URL fails, and are skipped if none are left.
 - Skipped tracks (unsupported type, hidden, failed URL check, empty MultiWig container) are logged with the track name and reason.
 - A stanza with no `track` field raises `HubValidationError` (still a `ValueError`).

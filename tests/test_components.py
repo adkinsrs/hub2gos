@@ -372,6 +372,24 @@ class TestBigInteractEncoding:
 
 
 # ---------------------------------------------------------------------------
+# HiC colour scale
+# ---------------------------------------------------------------------------
+
+class TestHiCColorscale:
+    def test_default_is_bupu(self):
+        track = HiCSpec(data_url=TEST_URL).get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
+        assert track.to_dict()["color"]["range"] == "bupu"
+
+    def test_colorscale_can_be_set(self):
+        track = HiCSpec(data_url=TEST_URL, colorscale="cividis").get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
+        assert track.to_dict()["color"]["range"] == "cividis"
+
+    def test_unknown_colorscale_raises(self):
+        with pytest.raises(ValueError, match="colorscale"):
+            HiCSpec(data_url=TEST_URL, colorscale="rainbow")
+
+
+# ---------------------------------------------------------------------------
 # URL checks
 # ---------------------------------------------------------------------------
 

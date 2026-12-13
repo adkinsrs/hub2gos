@@ -16,6 +16,10 @@ logger = logging.getLogger(__name__)
 TRACK_DEFAULT_WIDTH = 1180
 TRACK_DEFAULT_HEIGHT = 50
 
+# Color scales HiGlass accepts for matrix tracks (others will not render).
+HIC_COLORSCALES = ("viridis", "grey", "warm", "spectral", "cividis", "bupu", "rdbu", "hot", "pink")
+DEFAULT_HIC_COLORSCALE = "bupu"
+
 # Where the genomic x-axis is drawn on each track. "none" suits stacked tracks that share one axis.
 VALID_X_AXES = ("none", "top", "bottom")
 DEFAULT_X_AXIS = "none"
@@ -296,7 +300,23 @@ class HiCSpec(TrackSpec):
     """
     Represents a Gosling Track specification for HiC (chromatin interaction) files.
     This class is designed to handle HiC data visualization using a cooler-formatted file, which is typically stored on a HiGlass server.
+
+    The matrix is colored by contact value with a HiGlass color scale (see HIC_COLORSCALES) rather than the track color.
     """
+
+    def __init__(self, *args, colorscale=DEFAULT_HIC_COLORSCALE, **kwargs):
+        """
+        Args:
+            colorscale (str): The HiGlass color scale for contact values. Defaults to "bupu".
+            *args, **kwargs: Passed to TrackSpec.
+
+        Raises:
+            ValueError: If colorscale is not one of HIC_COLORSCALES.
+        """
+        super().__init__(*args, **kwargs)
+        if colorscale not in HIC_COLORSCALES:
+            raise ValueError(f"colorscale must be one of {', '.join(HIC_COLORSCALES)}; got '{colorscale}'.")
+        self.colorscale = colorscale
 
     def get_encoding(self, width, height, prefix="", is_child=False):
         """
@@ -313,20 +333,6 @@ class HiCSpec(TrackSpec):
             gos.Track: A Gosling Track object representing the track encoding.
         """
         url = self.data_url
-        #color = self.color  # colorscale instead of single color
-
-        """Accepted HiGlass color ranges (others will not work)
-            viridis: interpolateViridis,
-            grey: interpolateGreys,
-            warm: interpolateWarm,
-            spectral: interpolateSpectral,
-            cividis: interpolateCividis,
-            bupu: interpolateBuPu,
-            rdbu: interpolateRdBu,
-            hot: interpolateYlOrBr,
-            pink: interpolateRdPu
-        """
-
         hic_data = gos.MatrixData(type="matrix", url=url)
 
         hic_track = (
@@ -339,7 +345,7 @@ class HiCSpec(TrackSpec):
                 xe=gos.Xe(field="xe", type="genomic", axis="none"),  # pyright: ignore[reportArgumentType]
                 y=gos.Y(field="ys", type="genomic", axis="none"),  # pyright: ignore[reportArgumentType]
                 ye=gos.Ye(field="ye", type="genomic", axis="none"),  # pyright: ignore[reportArgumentType]
-                color=gos.Color(field="value", type="quantitative", range="bupu", legend=True),  # pyright: ignore[reportArgumentType]
+                color=gos.Color(field="value", type="quantitative", range=self.colorscale, legend=True),  # pyright: ignore[reportArgumentType]
                 style=gos.Style(matrixExtent="full"), # pyright: ignore[reportArgumentType]
             ).properties(
                 width=width,

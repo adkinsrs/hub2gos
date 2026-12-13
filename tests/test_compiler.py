@@ -142,3 +142,15 @@ class TestCompileUrlCheck:
             views = _views(compile_track_stanzas(stanzas))
         assert [v["id"] for v in views] == ["track-good"]
         assert "odd" in caplog.text and "bigChain" in caplog.text
+
+
+class TestCompileHiC:
+    def test_hic_is_wrapped_in_a_square_view(self):
+        stanzas = [
+            _stanza("bw1", "bigWig", "https://example.com/1.bw"),
+            _stanza("hic1", "hic", "https://higlass.example.com/api/v1/tileset_info/?d=hic"),
+        ]
+        views = _views(compile_track_stanzas(stanzas))
+        assert [v["id"] for v in views] == ["track-bw1", "view-hic1"]
+        assert views[1]["width"] == views[1]["height"]
+        assert views[1]["tracks"][0]["id"] == "track-hic1"

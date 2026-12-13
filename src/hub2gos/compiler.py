@@ -6,8 +6,8 @@ import logging
 
 import gosling as gos
 from .factory import TrackSpecFactory
-from .components import DEFAULT_X_AXIS, DEFAULT_URL_CHECK
-from .containers import MultiWigSpec
+from .components import HiCSpec, DEFAULT_X_AXIS, DEFAULT_URL_CHECK
+from .containers import MultiWigSpec, HiCViewSpec
 from .utils import parse_position_str
 
 logger = logging.getLogger(__name__)
@@ -23,6 +23,9 @@ def compile_track_stanzas(
 ) -> gos.View:
     """
     Compiles a list of UCSC Trackhub track stanzas into a vertical Gosling View.
+
+    Tracks keep the hub's order. MultiWig children are drawn in their parent's place, and Hi-C tracks
+    are wrapped in a square HiCViewSpec.
 
     Args:
         track_descriptors (list): A list of dictionaries, each representing a UCSC Trackhub track stanza.
@@ -63,10 +66,17 @@ def compile_track_stanzas(
             continue
 
         spec_instance = create_track(track)
-        if spec_instance:
+        if spec_instance is None:
+            continue
+
+        if isinstance(spec_instance, HiCSpec):
+            view = HiCViewSpec(title=spec_instance.title, ident=spec_instance.ident, visibility=spec_instance.visibility)
+            view.add_member(spec_instance)
+            rendered_track = view.render()
+        else:
             rendered_track = spec_instance.render()
-            if rendered_track:
-                rendered_tracks.append(rendered_track)
+        if rendered_track:
+            rendered_tracks.append(rendered_track)
 
     # Step 2: Handle container overlays
     for parent_id, group in multiwig_groups.items():

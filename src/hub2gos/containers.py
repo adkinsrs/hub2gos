@@ -5,7 +5,7 @@ Handles Gosling specialty View configurations (i.e. grouping multiple tracks int
 import logging
 
 import gosling as gos
-from .components import TrackSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
+from .components import TrackSpec, HiCSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
 
 logger = logging.getLogger(__name__)
 
@@ -78,4 +78,46 @@ class MultiWigSpec(ViewSpec):
             height=self.height,
             opacity=gos.Opacity(value=0.5),
             id=f"{prefix}view-{self.ident}"
+        )
+
+class HiCViewSpec(ViewSpec):
+    """
+    A square view holding one Hi-C track.
+
+    The view is a Gosling overlay with the Hi-C matrix as its only track, so a caller can append
+    tracks of its own, such as a highlighted region, to the view's "tracks" list. Find the view
+    by its id, "{prefix}view-{ident}".
+    """
+
+    def render(self, prefix=""):
+        """
+        Renders the Hi-C track as a square overlay view.
+
+        Args:
+            prefix (str): A prefix to be added to the view's and the track's identifiers.
+
+        Returns:
+            A Gosling overlay object, or None if the view is hidden or the track's URL failed the check.
+
+        Raises:
+            ValueError: If the view does not hold exactly one HiCSpec member.
+        """
+        if len(self.members) != 1 or not isinstance(self.members[0], HiCSpec):
+            raise ValueError("HiCViewSpec needs exactly one HiCSpec member.")
+
+        if self.visibility == "hide":
+            logger.info(f"View '{self.ident}' is hidden (visibility hide) and was left out.")
+            return None
+
+        hic = self.members[0]
+        if not hic.check_url():
+            return None
+
+        # Width is used for the height too, so the matrix stays square.
+        hic_track = hic.get_encoding(width=self.width, height=self.width, prefix=prefix, is_child=True)
+        return gos.overlay(hic_track).properties(
+            title=self.title,
+            width=self.width,
+            height=self.width,
+            id=f"{prefix}view-{self.ident}",
         )
