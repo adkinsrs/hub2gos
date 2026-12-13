@@ -12,10 +12,11 @@ The pipeline runs in one direction:
 
 1. `parser.py`: reads hub files (local or http/https), parses stanzas into dicts, validates them. `load_hub()` is the entry point that does I/O. The `parse_*` functions take file contents as strings.
 2. `factory.py`: maps a stanza's `type` (or `container`) to a spec class (`TRACK_TYPE_MAP`, `VIEW_TYPE_MAP`).
-3. `components.py`: one `TrackSpec` subclass per track type. `get_encoding()` builds the `gos.Track`, and `render()` applies visibility.
-4. `containers.py`: views that group tracks (currently `MultiWigSpec` as a `gos.overlay`).
-5. `compiler.py`: `compile_track_stanzas()` turns the stanzas into one `gos.vertical` view, with an optional zoom to coordinates.
-6. `cli.py`: argparse wrapper around `load_hub` + `compile_track_stanzas`.
+3. `components.py`: one `TrackSpec` subclass per track type. `get_encoding()` builds the `gos.Track`, and `render()` applies visibility and the URL check.
+4. `containers.py`: views that group tracks (`MultiWigSpec` as a `gos.overlay`, and `HiCViewSpec`, a square view around one Hi-C track).
+5. `options.py`: `RenderOptions` (how to draw: sizes, id prefix, colors, URL check mode, and the track type policy `builders`/`refuse`), plus `BuildResult` and `SkippedTrack`, which `build_tracks()` returns.
+6. `compiler.py`: `build_tracks()` turns the stanzas into tracks plus a report of skipped tracks with reason codes. `compile_track_stanzas()` wraps those in one `gos.vertical` view, with an optional zoom to coordinates.
+7. `cli.py`: argparse wrapper around `load_hub` + `compile_track_stanzas`.
 
 `utils.py` holds helpers used in more than one place, such as the position-string parser and the spec node search and replace.
 
@@ -42,7 +43,10 @@ If a gEAR checkout exists locally (often a sibling directory `../gEAR`), it is r
 
 ## Public API
 
-gEAR and other users import these: `load_hub`, `parse_hub_from_file`, `parse_tracks_from_trackdb`, `fetch_trackdb_path`, `validate_hub_contents`, `validate_track_contents`, `compile_track_stanzas`, `zoom_view_to_domain`, the factory classes, and the spec classes.
+gEAR and other users import these: `load_hub`, `parse_hub_from_file`, `parse_tracks_from_trackdb`, `fetch_trackdb_path`, `validate_hub_contents`, `validate_track_contents`, `build_tracks`, `compile_track_stanzas`, `zoom_view_to_domain`, `RenderOptions`, `BuildResult`, `SkippedTrack`, the exceptions, the factory classes, and the spec classes.
+
+- A caller's site policy (refusing a track type, its own encoding for a type) goes through `RenderOptions.refuse` and `RenderOptions.builders`, never through patching module globals such as `TRACK_TYPE_MAP`.
+- A skipped track is reported in `BuildResult.skipped` with a reason code as well as logged. New skip reasons get a `SKIP_*` constant in `options.py`.
 
 - A change to a public signature, return type, or raised exception is a breaking change. Record it in `CHANGELOG.md` and call it out in your summary.
 - The package is pre-1.0, so a breaking change bumps the minor version.
