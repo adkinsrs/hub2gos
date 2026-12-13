@@ -34,7 +34,7 @@ class TrackSpecFactory:
 
         Args:
             stanza (dict): A parsed track stanza.
-            **options: Extra keyword arguments for the TrackSpec constructor, such as x_axis.
+            **options: Extra keyword arguments for the TrackSpec constructor, such as x_axis or url_check.
 
         Returns:
             TrackSpec or None: The spec instance, or None if the track type is not supported.

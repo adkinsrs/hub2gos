@@ -1,7 +1,7 @@
 """
 Exceptions raised by hub2gos.
 
-``HubValidationError`` is also a ``ValueError`` subclass, so code that already
+Both exception classes are also ``ValueError`` subclasses, so code that already
 catches ``ValueError`` around hub loading keeps working.
 """
 
@@ -15,3 +15,7 @@ class HubValidationError(Hub2GosError, ValueError):
 
     The message is written for the person who wrote the hub, so it can be shown to them directly.
     """
+
+
+class TrackUrlError(Hub2GosError, ValueError):
+    """A track's data URL cannot be streamed by Gosling (not http/https, or the wrong file extension)."""

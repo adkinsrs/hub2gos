@@ -12,8 +12,10 @@ from hub2gos.components import (
     TRACK_DEFAULT_WIDTH,
     TRACK_DEFAULT_HEIGHT,
 )
+from hub2gos.exceptions import TrackUrlError
 
 TEST_URL = "https://example.com/test_file"
+BIGWIG_URL = "https://example.com/test.bw"
 
 
 # ---------------------------------------------------------------------------
@@ -66,16 +68,16 @@ class TestTrackSpecConstructor:
 
 class TestTrackSpecRender:
     def test_render_returns_none_when_hidden(self):
-        spec = BigWigSpec(data_url=TEST_URL, visibility="hide")
+        spec = BigWigSpec(data_url=BIGWIG_URL, visibility="hide")
         assert spec.render() is None
 
     def test_render_returns_track_when_visible(self):
-        spec = BigWigSpec(data_url=TEST_URL, visibility="full")
+        spec = BigWigSpec(data_url=BIGWIG_URL, visibility="full")
         result = spec.render()
         assert result is not None
 
     def test_render_with_prefix(self):
-        spec = BigWigSpec(data_url=TEST_URL, ident="bw1", visibility="full")
+        spec = BigWigSpec(data_url=BIGWIG_URL, ident="bw1", visibility="full")
         track = spec.render(prefix="genome-")
         # The gosling Track object should serialise with the prefixed id
         spec_dict = track.to_dict()
@@ -367,3 +369,53 @@ class TestBigInteractEncoding:
     @pytest.mark.parametrize("value", ["false", "no", "0", ""])
     def test_gos_flip_false_values(self, value):
         assert self._encode(gos_options={"gos_flip": value})["y"]["flip"] is False
+
+
+# ---------------------------------------------------------------------------
+# URL checks
+# ---------------------------------------------------------------------------
+
+class TestUrlCheck:
+    @pytest.mark.parametrize("spec_class,url", [
+        (BigWigSpec, "https://example.com/a.bw"),
+        (BigWigSpec, "https://example.com/a.bigWig"),
+        (BedSpec, "https://example.com/a.bed.gz"),
+        (VcfSpec, "https://example.com/a.vcf.gz"),
+        (BamSpec, "https://example.com/a.bam"),
+        (BigInteractSpec, "https://higlass.example.com/api/v1/tileset_info/?d=abc"),
+        (HiCSpec, "https://higlass.example.com/api/v1/tileset_info/?d=abc"),
+    ])
+    def test_valid_urls_pass(self, spec_class, url):
+        assert spec_class(data_url=url).check_url() is True
+
+    def test_query_string_after_extension_passes(self):
+        assert BigWigSpec(data_url="https://example.com/a.bw?token=xyz").check_url() is True
+
+    @pytest.mark.parametrize("spec_class,url", [
+        (BigWigSpec, "https://example.com/a.bed.gz"),
+        (BedSpec, "https://example.com/a.bb"),
+        (VcfSpec, "https://example.com/a.vcf"),
+        (BamSpec, "https://example.com/a.cram"),
+    ])
+    def test_wrong_extension_fails(self, spec_class, url):
+        assert spec_class(data_url=url).check_url() is False
+
+    @pytest.mark.parametrize("url", ["data/a.bw", "ftp://example.com/a.bw", "", None])
+    def test_non_http_url_fails(self, url):
+        assert BigWigSpec(data_url=url).check_url() is False
+
+    def test_warn_mode_logs_track_and_reason(self, caplog):
+        spec = BigWigSpec(data_url="data/a.bw", ident="bw1")
+        with caplog.at_level("WARNING", logger="hub2gos"):
+            assert spec.render() is None
+        assert "bw1" in caplog.text
+        assert "http" in caplog.text
+
+    def test_error_mode_raises(self):
+        spec = BedSpec(data_url="https://example.com/a.bb", ident="bed1", url_check="error")
+        with pytest.raises(TrackUrlError, match="bed1"):
+            spec.render()
+
+    def test_invalid_url_check_value_raises(self):
+        with pytest.raises(ValueError, match="url_check"):
+            BigWigSpec(data_url=BIGWIG_URL, url_check="ignore")

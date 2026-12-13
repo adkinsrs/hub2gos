@@ -2,8 +2,15 @@
 Handles Gosling Track configurations for different data types (BigWig, BED, BigInteract).
 """
 
+import logging
 from abc import ABC, abstractmethod
+from urllib.parse import urlparse
+
 import gosling as gos
+
+from .exceptions import TrackUrlError
+
+logger = logging.getLogger(__name__)
 
 # Layout defaults
 TRACK_DEFAULT_WIDTH = 1180
@@ -12,6 +19,11 @@ TRACK_DEFAULT_HEIGHT = 50
 # Where the genomic x-axis is drawn on each track. "none" suits stacked tracks that share one axis.
 VALID_X_AXES = ("none", "top", "bottom")
 DEFAULT_X_AXIS = "none"
+
+# What to do when a data URL fails the check in TrackSpec.check_url():
+# "warn" logs a warning and leaves the track out, "error" raises TrackUrlError.
+VALID_URL_CHECKS = ("warn", "error")
+DEFAULT_URL_CHECK = "warn"
 
 # Values of a gos_* hub field that count as "on".
 TRUTHY_VALUES = ("true", "yes", "1", "on")
@@ -27,8 +39,11 @@ class TrackSpec(ABC):
     Abstract base class for Gosling Track specifications. Subclasses should implement the get_encoding method to define how the track is rendered.
     """
 
+    # File extensions the data URL may end with (case-insensitive). Empty means only the scheme is checked.
+    URL_EXTENSIONS: tuple[str, ...] = ()
+
     def __init__(self, data_url, color="steelblue", title="", ident="", visibility="full",
-                 x_axis=DEFAULT_X_AXIS, gos_options=None):
+                 x_axis=DEFAULT_X_AXIS, url_check=DEFAULT_URL_CHECK, gos_options=None):
         """
         Initializes a TrackSpec instance.
 
@@ -39,13 +54,17 @@ class TrackSpec(ABC):
             ident (str): An identifier for the track. Defaults to the title if not provided.
             visibility (str): The visibility of the track ("full", "dense", "hide").
             x_axis (str): Where to draw the genomic x-axis: "none" (default), "top" or "bottom".
+            url_check (str): What to do when the data URL fails check_url(): "warn" (default) logs and
+                skips the track, "error" raises TrackUrlError.
             gos_options (dict): The track's "gos_*" hub fields, keyed by their full name (e.g. "gos_flip").
 
         Raises:
-            ValueError: If x_axis is not one of the allowed values.
+            ValueError: If x_axis or url_check is not one of the allowed values.
         """
         if x_axis not in VALID_X_AXES:
             raise ValueError(f"x_axis must be one of {', '.join(VALID_X_AXES)}; got '{x_axis}'.")
+        if url_check not in VALID_URL_CHECKS:
+            raise ValueError(f"url_check must be one of {', '.join(VALID_URL_CHECKS)}; got '{url_check}'.")
 
         self.data_url = data_url
         self.color = color
@@ -55,6 +74,7 @@ class TrackSpec(ABC):
         self.ident = ident or title
         self.visibility = visibility
         self.x_axis = x_axis
+        self.url_check = url_check
         self.gos_options = dict(gos_options or {})
 
         if self.visibility == "hide":
@@ -62,10 +82,47 @@ class TrackSpec(ABC):
         elif self.visibility == "full":
             self.height *= 1.5
 
+    def _url_problem(self) -> str | None:
+        """Return why the data URL can't be streamed by Gosling, or None if it looks fine."""
+        if not self.data_url:
+            return "it has no data URL (set bigDataUrl or gos_url)"
+        parsed = urlparse(self.data_url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            return f"its data URL '{self.data_url}' must be an absolute http:// or https:// URL"
+        if self.URL_EXTENSIONS and not parsed.path.lower().endswith(self.URL_EXTENSIONS):
+            return (
+                f"its data URL '{self.data_url}' must end with one of: {', '.join(self.URL_EXTENSIONS)}"
+                " (for file types Gosling can't read directly, point gos_url at a converted file)"
+            )
+        return None
+
+    def check_url(self) -> bool:
+        """
+        Check that Gosling can stream the data URL: an http(s) URL whose path ends with an expected extension.
+
+        Only the URL text is checked; nothing is fetched.
+
+        Returns:
+            bool: True if the URL passes. False if it fails and url_check is "warn" (a warning is logged).
+
+        Raises:
+            TrackUrlError: If the URL fails and url_check is "error".
+        """
+        problem = self._url_problem()
+        if problem is None:
+            return True
+        message = f"Track '{self.ident}' was skipped because {problem}."
+        if self.url_check == "error":
+            raise TrackUrlError(message)
+        logger.warning(message)
+        return False
+
     @abstractmethod
     def get_encoding(self, width, height, prefix="", is_child=False):
         """
         Abstract method to be implemented by subclasses to return the Gosling encoding for the track.
+
+        This builds the encoding only. It does not check visibility or the data URL; render() does.
 
         Args:
             width (int): The width of the track.
@@ -80,15 +137,21 @@ class TrackSpec(ABC):
 
     def render(self, prefix=""):
         """
-        Renders the track encoding if the visibility is not set to "hide".
+        Renders the track encoding if the track is visible and its data URL passes check_url().
 
         Args:
             prefix (str): A prefix to be added to the track ID.
 
         Returns:
-            gos.Track or None: The Gosling Track object if visibility is not "hide", otherwise
+            gos.Track or None: The Gosling Track object, or None if the track is hidden or its URL failed the check.
+
+        Raises:
+            TrackUrlError: If the URL fails the check and url_check is "error".
         """
         if self.visibility == "hide":
+            logger.info(f"Track '{self.ident}' is hidden (visibility hide) and was left out.")
+            return None
+        if not self.check_url():
             return None
         return self.get_encoding(self.width, self.height, prefix=prefix, is_child=False)
 
@@ -96,6 +159,8 @@ class BigWigSpec(TrackSpec):
     """
     Represents a Gosling Track specification for BigWig files.
     """
+
+    URL_EXTENSIONS = (".bw", ".bigwig")
 
     def get_encoding(self, width, height, prefix="", is_child=False):
         """
@@ -139,6 +204,8 @@ class BedSpec(TrackSpec):
     Since BigBed files are not directly supported in Gosling, this method uses a gzipped BED file for visualization.
     An index file is required for this track type and is assumed to be located at the same URL with a BGZF-formatted .tbi extension.
     """
+
+    URL_EXTENSIONS = (".bed.gz",)
 
     def get_encoding(self, width, height, prefix="", is_child=False):
         """
@@ -298,6 +365,8 @@ class BamSpec(TrackSpec):
     An index file is required for this track type and is assumed to be located at the same URL with a .bai extension.
     """
 
+    URL_EXTENSIONS = (".bam",)
+
     def get_encoding(self, width, height, prefix="", is_child=False):
         """
         Gets the Gosling encoding for the Bam track.
@@ -342,6 +411,8 @@ class VcfSpec(TrackSpec):
     Represents a Gosling Track specification for VCF (Variant Call Format) files.  The file must be gzipped
     An index file is required for this track type and is assumed to be located at the same URL with a BGZF-formatted .tbi extension.
     """
+
+    URL_EXTENSIONS = (".vcf.gz",)
 
     def get_encoding(self, width, height, prefix="", is_child=False):
         """

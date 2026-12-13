@@ -3,6 +3,7 @@
 import pytest
 import gosling as gos
 from hub2gos.compiler import compile_track_stanzas, zoom_view_to_domain
+from hub2gos.exceptions import TrackUrlError
 
 @pytest.fixture
 def mock_bigwig_stanza():
@@ -95,3 +96,49 @@ class TestCompileXAxis:
     def test_default_x_axis_is_none(self, mock_bigwig_stanza):
         track = compile_track_stanzas([mock_bigwig_stanza]).to_dict()["views"][0]["tracks"][0]
         assert track["x"]["axis"] == "none"
+
+
+def _stanza(track, track_type, url, **extra):
+    stanza = {
+        "track": track, "type": track_type, "bigDataUrl": url,
+        "shortLabel": track, "longLabel": track, "visibility": "dense",
+    }
+    stanza.update(extra)
+    return stanza
+
+
+def _views(result):
+    """Top-level entries of the compiled spec. gos.vertical wraps a bare track in a view; unwrap it."""
+    entries = []
+    for view in result.to_dict()["views"]:
+        if "id" not in view and len(view.get("tracks", [])) == 1:
+            view = view["tracks"][0]
+        entries.append(view)
+    return entries
+
+
+class TestCompileUrlCheck:
+    def test_bad_url_is_skipped_and_logged(self, caplog):
+        stanzas = [
+            _stanza("good", "bigWig", "https://example.com/1.bw"),
+            _stanza("bad", "bigBed", "https://example.com/1.bb"),
+        ]
+        with caplog.at_level("WARNING", logger="hub2gos"):
+            views = _views(compile_track_stanzas(stanzas))
+        assert [v["id"] for v in views] == ["track-good"]
+        assert "bad" in caplog.text
+
+    def test_bad_url_raises_in_error_mode(self):
+        stanzas = [_stanza("bad", "bigBed", "https://example.com/1.bb")]
+        with pytest.raises(TrackUrlError, match="bad"):
+            compile_track_stanzas(stanzas, url_check="error")
+
+    def test_unsupported_type_is_logged(self, caplog):
+        stanzas = [
+            _stanza("good", "bigWig", "https://example.com/1.bw"),
+            _stanza("odd", "bigChain", "https://example.com/1.bb"),
+        ]
+        with caplog.at_level("WARNING", logger="hub2gos"):
+            views = _views(compile_track_stanzas(stanzas))
+        assert [v["id"] for v in views] == ["track-good"]
+        assert "odd" in caplog.text and "bigChain" in caplog.text

@@ -5,7 +5,7 @@ import gosling as gos
 from hub2gos.containers import ViewSpec, MultiWigSpec
 from hub2gos.components import BigWigSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
 
-TEST_URL = "https://example.com/test_file"
+TEST_URL = "https://example.com/test_file.bw"
 
 
 # ---------------------------------------------------------------------------
@@ -136,3 +136,22 @@ class TestMultiWigSpec:
         d = result.to_dict()
         second_track = d["tracks"][1]
         assert second_track.get("y", {}).get("axis") == "none"
+
+
+# ---------------------------------------------------------------------------
+# MultiWigSpec — members that fail the URL check
+# ---------------------------------------------------------------------------
+
+class TestMultiWigUrlCheck:
+    def test_member_with_bad_url_is_left_out(self):
+        view = MultiWigSpec(title="Multi View", ident="mv1")
+        view.add_member(BigWigSpec(data_url=TEST_URL, ident="good"))
+        view.add_member(BigWigSpec(data_url="https://example.com/bad.txt", ident="bad"))
+        rendered = view.render().to_dict()
+        ids = [t["id"] for t in rendered["tracks"]]
+        assert ids == ["track-good"]
+
+    def test_all_members_bad_returns_none(self):
+        view = MultiWigSpec(title="Multi View", ident="mv1")
+        view.add_member(BigWigSpec(data_url="https://example.com/bad.txt", ident="bad"))
+        assert view.render() is None

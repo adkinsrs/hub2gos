@@ -23,6 +23,7 @@ def main():
     parser.add_argument("-c", "--coords", help="Optional coordinates to set starting domain of tracks. Must be in the format 'chr:start-end' (e.g., 'chr1:1000000-2000000')", default="NA")
     parser.add_argument("-a", "--assembly", help="Optional genome assembly (e.g., 'hg38', 'mm10'). If not provided, will throw an error in standard mode. This value is not used in useOneFile mode.", default=None)
     parser.add_argument("--x-axis", choices=VALID_X_AXES, default=DEFAULT_X_AXIS, help="Where each track draws its genomic x-axis (default: %(default)s)")
+    parser.add_argument("--strict-urls", action="store_true", help="Stop with an error when a track's data URL can't be streamed by Gosling, instead of warning and leaving the track out")
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable detailed logging output")
 
     if len(sys.argv) == 1:
@@ -48,7 +49,12 @@ def main():
 
     # Run the pipeline
     stanzas = load_hub(args.hub_file, args.assembly)
-    gos_view = compile_track_stanzas(stanzas, args.coords, x_axis=args.x_axis)
+    gos_view = compile_track_stanzas(
+        stanzas,
+        args.coords,
+        x_axis=args.x_axis,
+        url_check="error" if args.strict_urls else "warn",
+    )
     json_output = gos_view.to_json(indent=2)
 
     if args.output:

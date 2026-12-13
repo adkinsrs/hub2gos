@@ -2,11 +2,15 @@
 Takes parsed UCSC Trackhub file track stanzas and returns a vertical Gosling View containing all tracks and containers.
 """
 
+import logging
+
 import gosling as gos
 from .factory import TrackSpecFactory
-from .components import DEFAULT_X_AXIS
+from .components import DEFAULT_X_AXIS, DEFAULT_URL_CHECK
 from .containers import MultiWigSpec
 from .utils import parse_position_str
+
+logger = logging.getLogger(__name__)
 
 # TODO: Add a linker mark so that all tracks can be zoomable together.
 
@@ -15,6 +19,7 @@ def compile_track_stanzas(
     coords: str | None = None,
     *,
     x_axis: str = DEFAULT_X_AXIS,
+    url_check: str = DEFAULT_URL_CHECK,
 ) -> gos.View:
     """
     Compiles a list of UCSC Trackhub track stanzas into a vertical Gosling View.
@@ -23,10 +28,21 @@ def compile_track_stanzas(
         track_descriptors (list): A list of dictionaries, each representing a UCSC Trackhub track stanza.
         coords (str, optional): A string representing the initial genomic coordinates for the view in the format (chromosome, start, end). Defaults to None.
         x_axis (str, optional): Where each track draws its genomic x-axis: "none" (default), "top" or "bottom".
+        url_check (str, optional): What to do when a track's data URL can't be streamed by Gosling:
+            "warn" (default) logs a warning and leaves the track out, "error" raises TrackUrlError.
 
     Returns:
         gos.View: A vertical Gosling View containing all tracks and containers.
+
+    Raises:
+        TrackUrlError: If url_check is "error" and a track's data URL fails the check.
     """
+    def create_track(track):
+        spec = TrackSpecFactory.create_track(track, x_axis=x_axis, url_check=url_check)
+        if spec is None:
+            logger.warning(f"Track '{track.get('track')}' was skipped because its type '{track.get('type')}' is not supported.")
+        return spec
+
     rendered_tracks = []
     multiwig_groups = {}
 
@@ -46,8 +62,7 @@ def compile_track_stanzas(
             multiwig_groups[parent]["tracks"].append(track)
             continue
 
-        # Use the factory to instantiate the class
-        spec_instance = TrackSpecFactory.create_track(track, x_axis=x_axis)
+        spec_instance = create_track(track)
         if spec_instance:
             rendered_track = spec_instance.render()
             if rendered_track:
@@ -56,11 +71,12 @@ def compile_track_stanzas(
     # Step 2: Handle container overlays
     for parent_id, group in multiwig_groups.items():
         if not group["tracks"]:
+            logger.warning(f"MultiWig container '{parent_id}' was skipped because it has no bigWig tracks.")
             continue
 
         multiwig_view = MultiWigSpec(title=parent_id, ident=parent_id, visibility=group["visibility"])
         for track in group["tracks"]:
-            child_instance = TrackSpecFactory.create_track(track, x_axis=x_axis)
+            child_instance = create_track(track)
             if child_instance:
                 multiwig_view.add_member(child_instance)
 

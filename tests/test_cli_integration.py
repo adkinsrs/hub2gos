@@ -208,3 +208,15 @@ class TestCliOptions:
     def test_invalid_x_axis_rejected(self, run_cli):
         result = run_cli(ONE_FILE_HUB, "--x-axis", "left")
         assert result.returncode != 0
+
+    def test_strict_urls_flag_fails_on_bad_url(self, run_cli, tmp_path):
+        hub = tmp_path / "hub.txt"
+        hub.write_text(
+            "hub test\nshortLabel t\nlongLabel t\nuseOneFile on\nemail a@b.c\ngenome mm10\n\n"
+            "track bed1\ntype bigBed\nbigDataUrl https://example.com/a.bb\n"
+            "shortLabel b\nlongLabel b\nvisibility dense\n"
+        )
+        assert run_cli(str(hub)).returncode == 0
+        result = run_cli(str(hub), "--strict-urls")
+        assert result.returncode != 0
+        assert "bed1" in result.stderr

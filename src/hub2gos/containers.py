@@ -2,8 +2,12 @@
 Handles Gosling specialty View configurations (i.e. grouping multiple tracks into a single view).
 """
 
+import logging
+
 import gosling as gos
 from .components import TrackSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
+
+logger = logging.getLogger(__name__)
 
 class ViewSpec:
     """
@@ -45,15 +49,22 @@ class MultiWigSpec(ViewSpec):
             prefix (str): A prefix to be added to the view's identifier.
 
         Returns:
-            A Gosling overlay object representing the view, or None if the view is hidden.
+            A Gosling overlay object representing the view, or None if the view is hidden
+            or none of its members could be drawn.
         """
         if self.visibility == "hide":
+            logger.info(f"View '{self.ident}' is hidden (visibility hide) and was left out.")
             return None
 
+        # Members whose data URL fails the check are left out (check_url logs or raises).
         rendered_members = [
             m.get_encoding(width=self.width, height=self.height, prefix=prefix, is_child=True)
             for m in self.members
+            if m.check_url()
         ]
+        if not rendered_members:
+            logger.warning(f"View '{self.ident}' was skipped because none of its tracks could be drawn.")
+            return None
 
         for i in range(1, len(rendered_members)):
             if rendered_members[i] is not None:
