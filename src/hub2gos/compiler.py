@@ -185,7 +185,7 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
         if options.scale_multiwig_height:
             view_height *= options.visibility_scale.get(group["visibility"], 1.0)
         multiwig_view = MultiWigSpec(
-            title=parent_id, ident=parent_id, visibility=group["visibility"],
+            title=group["stanza"].get("shortLabel") or parent_id, ident=parent_id, visibility=group["visibility"],
             width=options.width, height=view_height,
         )
         for child_instance in group["tracks"]:
