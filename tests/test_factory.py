@@ -67,3 +67,9 @@ def test_track_factory_passes_gos_fields_as_options():
     comp = TrackSpecFactory.create_track(stanza)
     assert comp.data_url == stanza["gos_url"]
     assert comp.gos_options == {"gos_url": stanza["gos_url"], "gos_flip": "true"}
+
+
+def test_track_factory_passes_render_options():
+    stanza = {"type": "bigWig", "track": "bw1", "bigDataUrl": "https://example.com/a.bw"}
+    comp = TrackSpecFactory.create_track(stanza, x_axis="top")
+    assert comp.x_axis == "top"

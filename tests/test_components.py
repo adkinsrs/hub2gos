@@ -303,6 +303,29 @@ class TestVcfSpec:
 
 
 # ---------------------------------------------------------------------------
+# x-axis option
+# ---------------------------------------------------------------------------
+
+ALL_SPEC_CLASSES = [BamSpec, BigWigSpec, BedSpec, BigInteractSpec, HiCSpec, VcfSpec]
+
+
+class TestXAxisOption:
+    @pytest.mark.parametrize("spec_class", ALL_SPEC_CLASSES)
+    def test_default_axis_is_none(self, spec_class):
+        track = spec_class(data_url=TEST_URL).get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
+        assert track.to_dict()["x"]["axis"] == "none"
+
+    @pytest.mark.parametrize("spec_class", ALL_SPEC_CLASSES)
+    def test_axis_can_be_set(self, spec_class):
+        track = spec_class(data_url=TEST_URL, x_axis="top").get_encoding(TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT)
+        assert track.to_dict()["x"]["axis"] == "top"
+
+    def test_invalid_axis_raises(self):
+        with pytest.raises(ValueError, match="x_axis"):
+            BigWigSpec(data_url=TEST_URL, x_axis="left")
+
+
+# ---------------------------------------------------------------------------
 # gos_* options
 # ---------------------------------------------------------------------------
 

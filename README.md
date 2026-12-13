@@ -35,7 +35,9 @@ docker run -v $(pwd):/data ghcr.io/adkinsrs/hub2gos /data/hub.txt
 ## CLI Usage
 
 ```text
-usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY] [-v] hub_file
+usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY]
+                             [--x-axis {none,top,bottom}] [-v]
+                             hub_file
 
 Convert UCSC TrackHub track information to a Gosling Spec
 
@@ -51,6 +53,8 @@ options:
                         Optional genome assembly (e.g., 'hg38', 'mm10').
                         If not provided, will throw an error in standard mode.
                         This value is not used in useOneFile mode.
+  --x-axis {none,top,bottom}
+                        Where each track draws its genomic x-axis (default: none)
   -v, --verbose         Enable detailed logging output
 ```
 

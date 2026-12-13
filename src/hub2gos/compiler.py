@@ -4,19 +4,25 @@ Takes parsed UCSC Trackhub file track stanzas and returns a vertical Gosling Vie
 
 import gosling as gos
 from .factory import TrackSpecFactory
+from .components import DEFAULT_X_AXIS
 from .containers import MultiWigSpec
 from .utils import parse_position_str
 
 # TODO: Add a linker mark so that all tracks can be zoomable together.
-# TODO: Possibly just put the x-axis at the top of the view (first track).
 
-def compile_track_stanzas(track_descriptors: list, coords: str|None=None) -> gos.View:
+def compile_track_stanzas(
+    track_descriptors: list,
+    coords: str | None = None,
+    *,
+    x_axis: str = DEFAULT_X_AXIS,
+) -> gos.View:
     """
     Compiles a list of UCSC Trackhub track stanzas into a vertical Gosling View.
 
     Args:
         track_descriptors (list): A list of dictionaries, each representing a UCSC Trackhub track stanza.
         coords (str, optional): A string representing the initial genomic coordinates for the view in the format (chromosome, start, end). Defaults to None.
+        x_axis (str, optional): Where each track draws its genomic x-axis: "none" (default), "top" or "bottom".
 
     Returns:
         gos.View: A vertical Gosling View containing all tracks and containers.
@@ -41,7 +47,7 @@ def compile_track_stanzas(track_descriptors: list, coords: str|None=None) -> gos
             continue
 
         # Use the factory to instantiate the class
-        spec_instance = TrackSpecFactory.create_track(track)
+        spec_instance = TrackSpecFactory.create_track(track, x_axis=x_axis)
         if spec_instance:
             rendered_track = spec_instance.render()
             if rendered_track:
@@ -54,7 +60,7 @@ def compile_track_stanzas(track_descriptors: list, coords: str|None=None) -> gos
 
         multiwig_view = MultiWigSpec(title=parent_id, ident=parent_id, visibility=group["visibility"])
         for track in group["tracks"]:
-            child_instance = TrackSpecFactory.create_track(track)
+            child_instance = TrackSpecFactory.create_track(track, x_axis=x_axis)
             if child_instance:
                 multiwig_view.add_member(child_instance)
 

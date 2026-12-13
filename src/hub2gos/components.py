@@ -9,6 +9,10 @@ import gosling as gos
 TRACK_DEFAULT_WIDTH = 1180
 TRACK_DEFAULT_HEIGHT = 50
 
+# Where the genomic x-axis is drawn on each track. "none" suits stacked tracks that share one axis.
+VALID_X_AXES = ("none", "top", "bottom")
+DEFAULT_X_AXIS = "none"
+
 # Values of a gos_* hub field that count as "on".
 TRUTHY_VALUES = ("true", "yes", "1", "on")
 
@@ -23,7 +27,8 @@ class TrackSpec(ABC):
     Abstract base class for Gosling Track specifications. Subclasses should implement the get_encoding method to define how the track is rendered.
     """
 
-    def __init__(self, data_url, color="steelblue", title="", ident="", visibility="full", gos_options=None):
+    def __init__(self, data_url, color="steelblue", title="", ident="", visibility="full",
+                 x_axis=DEFAULT_X_AXIS, gos_options=None):
         """
         Initializes a TrackSpec instance.
 
@@ -33,8 +38,15 @@ class TrackSpec(ABC):
             title (str): The title of the track. Defaults to an empty string.
             ident (str): An identifier for the track. Defaults to the title if not provided.
             visibility (str): The visibility of the track ("full", "dense", "hide").
+            x_axis (str): Where to draw the genomic x-axis: "none" (default), "top" or "bottom".
             gos_options (dict): The track's "gos_*" hub fields, keyed by their full name (e.g. "gos_flip").
+
+        Raises:
+            ValueError: If x_axis is not one of the allowed values.
         """
+        if x_axis not in VALID_X_AXES:
+            raise ValueError(f"x_axis must be one of {', '.join(VALID_X_AXES)}; got '{x_axis}'.")
+
         self.data_url = data_url
         self.color = color
         self.width = TRACK_DEFAULT_WIDTH
@@ -42,6 +54,7 @@ class TrackSpec(ABC):
         self.title = title
         self.ident = ident or title
         self.visibility = visibility
+        self.x_axis = x_axis
         self.gos_options = dict(gos_options or {})
 
         if self.visibility == "hide":
@@ -107,7 +120,7 @@ class BigWigSpec(TrackSpec):
                     gos.Tooltip(field="position", type="genomic", alt="Position"),
                     gos.Tooltip(field="value", type="quantitative", alt="Peak value", format=".2"),
                 ],
-                x=gos.X(field="start", type="genomic", axis="top"),
+                x=gos.X(field="start", type="genomic", axis=self.x_axis),
                 xe=gos.X(field="end", type="genomic"),
                 y=gos.Y(field="value", type="quantitative", axis="right", aggregate="count"),
             )
@@ -145,7 +158,7 @@ class BedSpec(TrackSpec):
             gos.Track(data=bed_data)
             .mark_rect()
             .encode(
-                x=gos.X(field="start", type="genomic", axis="top"),
+                x=gos.X(field="start", type="genomic", axis=self.x_axis),
                 xe=gos.X(field="end", type="genomic"),
                 size=gos.Size(value=10),
                 color=gos.Color(value=self.color),
@@ -198,7 +211,7 @@ class BigInteractSpec(TrackSpec):
             gos.Track(data=biginteract_data)
             .mark_withinLink()
             .encode(
-                x=gos.X(field="start", type="genomic", axis="top"),
+                x=gos.X(field="start", type="genomic", axis=self.x_axis),
                 xe=gos.X(field="end", type="genomic"),
                 y=gos.Y(flip=flip),
                 stroke=gos.Stroke(value=self.color),
@@ -255,7 +268,7 @@ class HiCSpec(TrackSpec):
             )
             .mark_bar()
             .encode(
-                x=gos.X(field="xs", type="genomic", axis="top"),  # pyright: ignore[reportArgumentType]
+                x=gos.X(field="xs", type="genomic", axis=self.x_axis),  # pyright: ignore[reportArgumentType]
                 xe=gos.Xe(field="xe", type="genomic", axis="none"),  # pyright: ignore[reportArgumentType]
                 y=gos.Y(field="ys", type="genomic", axis="none"),  # pyright: ignore[reportArgumentType]
                 ye=gos.Ye(field="ye", type="genomic", axis="none"),  # pyright: ignore[reportArgumentType]
@@ -308,7 +321,7 @@ class BamSpec(TrackSpec):
                     gos.Tooltip(field="position", type="genomic", alt="Position"),
                     gos.Tooltip(field="value", type="quantitative", alt="Peak value", format=".2"),
                 ],
-                x=gos.X(field="start", type="genomic", axis="top"),
+                x=gos.X(field="start", type="genomic", axis=self.x_axis),
                 xe=gos.X(field="end", type="genomic"),
                 y=gos.Y(field="value", type="quantitative", axis="right", aggregate="count"),
             )
@@ -353,7 +366,7 @@ class VcfSpec(TrackSpec):
                     gos.Tooltip(field="position", type="genomic", alt="Position"),
                     gos.Tooltip(field="value", type="quantitative", alt="Peak value", format=".2"),
                 ],
-                x=gos.X(field="start", type="genomic", axis="top"),
+                x=gos.X(field="start", type="genomic", axis=self.x_axis),
                 xe=gos.X(field="end", type="genomic"),
                 y=gos.Y(field="value", type="quantitative", axis="right", aggregate="count"),
             )

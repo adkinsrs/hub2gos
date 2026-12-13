@@ -83,3 +83,15 @@ class TestZoomViewToDomain:
         interval = result_dict["xDomain"]["interval"]
         assert interval[0] == start - BASE_PADDING
         assert interval[1] == end + BASE_PADDING
+
+
+class TestCompileXAxis:
+    def test_x_axis_reaches_tracks_and_multiwig_members(self, mock_bigwig_stanza, mock_multiwig_hierarchy):
+        result = compile_track_stanzas([mock_bigwig_stanza, *mock_multiwig_hierarchy], x_axis="bottom")
+        spec = str(result.to_dict())
+        assert "'axis': 'bottom'" in spec
+        assert "'axis': 'top'" not in spec and "'axis': 'none'" not in spec
+
+    def test_default_x_axis_is_none(self, mock_bigwig_stanza):
+        track = compile_track_stanzas([mock_bigwig_stanza]).to_dict()["views"][0]["tracks"][0]
+        assert track["x"]["axis"] == "none"
