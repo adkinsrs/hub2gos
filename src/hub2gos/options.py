@@ -51,6 +51,10 @@ class RenderOptions:
             Hi-C tracks with the "cividis" color scale.
         palette (tuple[str, ...] | None): Colors to use instead of the hub's, assigned in hub order and repeated
             if there are more tracks than colors. Takes precedence over colorblind's palette.
+            Each stanza of a supported, non-refused type other than Hi-C takes the next color, even if it is
+            hidden or fails the URL check. Hi-C, refused and unsupported tracks take none. So the colors depend
+            only on the stanzas and this rule, not on width, height or prefix, and two panels drawn from the
+            same hub get the same colors.
         builders (Mapping[str, type[TrackSpec]]): Track type -> TrackSpec subclass to use instead of the built-in
             one, e.g. {"vcfTabix": MyVcfSpec}. Merged over factory.TRACK_TYPE_MAP, so it can also add a type.
             A builder takes the same constructor arguments as TrackSpec.

@@ -462,3 +462,38 @@ class TestColorblindPalette:
     def test_palette_is_hex_colors(self):
         assert len(COLORBLIND_PALETTE) == 256
         assert all(c.startswith("#") and len(c) == 7 for c in COLORBLIND_PALETTE)
+
+
+class TestPaletteOrder:
+    """Which tracks take a palette color. Callers that draw two panels rely on this."""
+
+    PALETTE = ("#000001", "#000002", "#000003", "#000004", "#000005")
+
+    def _colors(self, stanzas, **kwargs):
+        """Map each drawn track's id to its single color, looking inside views too."""
+        result = build_tracks(stanzas, RenderOptions(palette=self.PALETTE, **kwargs))
+        colors = {}
+        for track in result.tracks:
+            spec = track.to_dict()
+            for node in [spec, *spec.get("tracks", [])]:
+                channel = node.get("color") or node.get("stroke") or {}
+                if "id" in node and "value" in channel:
+                    colors[node["id"]] = channel["value"]
+        return colors
+
+    def test_two_panels_get_the_same_colors(self, mixed_stanzas):
+        left = self._colors(mixed_stanzas, prefix="left-", width=600)
+        right = self._colors(mixed_stanzas, prefix="right-", width=300, height=20)
+        assert {k.removeprefix("left-"): v for k, v in left.items()} == \
+               {k.removeprefix("right-"): v for k, v in right.items()}
+
+    def test_which_tracks_take_a_color(self):
+        stanzas = [
+            _stanza("hidden", "bigWig", "https://example.com/1.bw", visibility="hide"),  # takes #000001
+            _stanza("badurl", "bigBed", "https://example.com/1.bb"),                   # takes #000002
+            _stanza("hic1", "hic", "https://higlass.example.com/api/v1/tileset_info/?d=hic"),  # none
+            _stanza("refused", "bam", "https://example.com/1.bam"),                    # none
+            _stanza("odd", "bigChain", "https://example.com/1.bb"),                    # none
+            _stanza("drawn", "bigWig", "https://example.com/2.bw"),                    # takes #000003
+        ]
+        assert self._colors(stanzas, refuse={"bam": "no"}) == {"track-drawn": "#000003"}

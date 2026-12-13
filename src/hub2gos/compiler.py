@@ -47,7 +47,7 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
 
     Palette colors (RenderOptions.palette, or colorblind mode) go to tracks in hub order, including tracks
     that are hidden or fail the URL check, so a track keeps its color when another track is hidden or fixed.
-    Refused and unsupported types take no color.
+    Hi-C tracks (drawn with a color scale) and refused or unsupported types take no color.
 
     Args:
         track_descriptors (list): A list of dictionaries, each representing a UCSC Trackhub track stanza.
