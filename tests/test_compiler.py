@@ -593,3 +593,17 @@ class TestVisibilityOptions:
     def test_invalid_default_visibility_raises(self):
         with pytest.raises(ValueError, match="default_visibility"):
             RenderOptions(default_visibility="expanded")
+
+
+class TestMultiWigTitle:
+    """A multiWig view is titled with its container's shortLabel, like the UCSC browser."""
+
+    def test_title_is_the_container_short_label(self, mock_multiwig_hierarchy):
+        view = build_tracks(mock_multiwig_hierarchy).tracks[0].to_dict()
+        assert view["title"] == "Overlay Group"
+        assert view["id"] == "view-multiwig_parent"
+
+    def test_title_falls_back_to_the_track_name(self, mock_multiwig_hierarchy):
+        del mock_multiwig_hierarchy[0]["shortLabel"]
+        view = build_tracks(mock_multiwig_hierarchy).tracks[0].to_dict()
+        assert view["title"] == "multiwig_parent"

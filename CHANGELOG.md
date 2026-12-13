@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** `ViewSpecFactory` and `VIEW_TYPE_MAP` are removed from `hub2gos.factory`. `build_tracks()` never used them: it picks the view template (`MultiWigSpec` or `HiCViewSpec`) itself, and the factory's views differed from the ones `build_tracks()` draws. Build views with `build_tracks()`, or create a `ViewSpec` subclass directly.
+
+### Changed
+
+- A multiWig view's title is now its container's `shortLabel`, as in the UCSC Genome Browser, falling back to the container's `track` name when it has no `shortLabel`. It was always the `track` name. The view's id (`{prefix}view-{track}`) is unchanged.
+
 ## [0.4.1] - 2026-12-13
 
 ### Fixed
