@@ -416,7 +416,7 @@ def validate_hub_contents(hub_json: dict) -> None:
             "Please add one and try again."
         )
 
-def validate_track_contents(track_stanzas: list) -> None:
+def validate_track_contents(track_stanzas: list, allowed_types=None) -> None:
     """
     Validate the contents of track stanzas parsed from a UCSC Trackhub.
 
@@ -424,10 +424,14 @@ def validate_track_contents(track_stanzas: list) -> None:
 
     Args:
         track_stanzas (list): List of dictionaries, each representing a track stanza.
+        allowed_types (Iterable[str], optional): Track types to accept. Defaults to VALID_TYPES. An application
+            can pass a narrower list to reject a type when a hub is uploaded, e.g. one without "bam".
 
     Raises:
         HubValidationError: With a message for the hub's author naming the track and the problem.
     """
+
+    allowed = list(VALID_TYPES if allowed_types is None else allowed_types)
 
     for track in track_stanzas:
         required_track_fields = ["track", "type", "shortLabel", "longLabel", "visibility"]
@@ -447,10 +451,10 @@ def validate_track_contents(track_stanzas: list) -> None:
                 f"Track '{track['track']}' must have either a 'bigDataUrl' (for a data track) or "
                 "a 'container' field (for a grouping track). Please add one and try again."
             )
-        if track["type"] not in VALID_TYPES:
+        if track["type"] not in allowed:
             raise HubValidationError(
                 f"Track '{track['track']}' has an unsupported type '{track['type']}'. Supported "
-                f"types are: {', '.join(VALID_TYPES)}. Please correct the track type and try again."
+                f"types are: {', '.join(allowed)}. Please correct the track type and try again."
             )
 
         # Currently we only support container type "multiwig", which is for grouping bigWig tracks.

@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - URL checks: each track's data URL must be an absolute http(s) URL and, for BigWig, BED, BAM and VCF tracks, end with the expected suffix (query strings are allowed). By default (`url_check="skip"`) a failing track is logged and left out; with `RenderOptions(url_check="error")` or `--strict-urls` it raises `TrackUrlError` (a `ValueError` subclass).
 - All `gos_*` stanza fields reach the track spec as `gos_options`. BigInteract tracks read `gos_flip` to draw arcs downward.
 - `build_tracks`, `compile_track_stanzas`, `load_hub`, `RenderOptions`, `BuildResult`, `SkippedTrack` and the exceptions can be imported from `hub2gos` directly.
+- `validate_track_contents(stanzas, allowed_types=...)` accepts only the given track types (default: all supported types), so an application can reject a type, such as BAM, when a hub is uploaded.
 - `hub2gos.exceptions` module with `Hub2GosError` and `HubValidationError`. `HubValidationError` is also a `ValueError`, so existing `except ValueError` code keeps working.
 
 ### Changed

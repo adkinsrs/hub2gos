@@ -154,6 +154,16 @@ class TestValidateTrackContents:
         with pytest.raises(HubValidationError, match="'shortLabel'"):
             validate_track_contents(track_stanzas)
 
+    def test_allowed_types_narrows_the_list(self, valid_track_stanzas):
+        valid_track_stanzas[1]["type"] = "bam"
+        validate_track_contents(valid_track_stanzas)  # bam is a valid type by default
+        with pytest.raises(HubValidationError, match="unsupported type 'bam'.*bigWig, bigBed"):
+            validate_track_contents(valid_track_stanzas, allowed_types=["bigWig", "bigBed"])
+
+    def test_allowed_types_can_add_a_type(self, valid_track_stanzas):
+        valid_track_stanzas[0]["type"] = "bigChain"
+        validate_track_contents(valid_track_stanzas, allowed_types=["bigWig", "bigChain"])
+
     def test_parent_must_exist(self, valid_track_stanzas):
         valid_track_stanzas[0]["parent"] = "missing_parent"
         with pytest.raises(HubValidationError, match="missing_parent"):
