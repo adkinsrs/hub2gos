@@ -4,6 +4,7 @@ import pytest
 import gosling as gos
 from hub2gos.compiler import build_tracks, compile_track_stanzas, zoom_view_to_domain, COLORBLIND_PALETTE
 from hub2gos.options import RenderOptions, SkippedTrack
+from hub2gos.components import BigWigSpec, HiCSpec
 from hub2gos.exceptions import TrackUrlError
 
 @pytest.fixture
@@ -317,3 +318,74 @@ class TestBuildTracksSkipReport:
         entry = SkippedTrack(track="t", label="T", type="bam", reason="url_check", message="m")
         assert entry.to_dict() == {"track": "t", "label": "T", "type": "bam", "reason": "url_check",
                                    "message": "m", "parent": None}
+
+
+class TestTrackPolicy:
+    def test_refused_type_is_reported_with_reason(self):
+        stanzas = [
+            _stanza("bam1", "bam", "https://example.com/1.bam", shortLabel="Reads"),
+            _stanza("bw1", "bigWig", "https://example.com/1.bw"),
+        ]
+        result = build_tracks(stanzas, RenderOptions(refuse={"bam": "BAM tracks are too resource-intensive."}))
+        assert [t.to_dict()["id"] for t in result.tracks] == ["track-bw1"]
+        (entry,) = result.skipped
+        assert (entry.track, entry.label, entry.type, entry.reason) == ("bam1", "Reads", "bam", "refused_type")
+        assert entry.message == "Track 'bam1' (bam) was skipped: BAM tracks are too resource-intensive."
+
+    def test_refused_multiwig_member_is_reported_with_parent(self, mixed_stanzas):
+        result = build_tracks(mixed_stanzas, RenderOptions(refuse={"bigWig": "No signal tracks."}))
+        assert [(e.track, e.reason, e.parent) for e in result.skipped] == [
+            ("bw1", "refused_type", None),
+            ("child1", "refused_type", "group"),
+            ("child2", "refused_type", "group"),
+            ("group", "empty_container", None),
+        ]
+
+    def test_refused_types_take_no_palette_color(self):
+        stanzas = [
+            _stanza("bam1", "bam", "https://example.com/1.bam"),
+            _stanza("bw1", "bigWig", "https://example.com/1.bw"),
+        ]
+        result = build_tracks(stanzas, RenderOptions(palette=["#111111", "#222222"], refuse={"bam": "no"}))
+        assert result.tracks[0].to_dict()["color"] == {"value": "#111111"}
+
+    def test_builder_replaces_a_track_type(self):
+        class TallBigWig(BigWigSpec):
+            def get_encoding(self, width, height, prefix="", is_child=False):
+                return super().get_encoding(width, 999, prefix, is_child)
+
+        stanzas = [_stanza("bw1", "bigWig", "https://example.com/1.bw")]
+        result = build_tracks(stanzas, RenderOptions(builders={"bigWig": TallBigWig}))
+        assert result.tracks[0].to_dict()["height"] == 999
+
+    def test_builder_can_add_a_track_type(self):
+        stanzas = [_stanza("custom1", "bigWigLike", "https://example.com/1.bw")]
+        assert build_tracks(stanzas).skipped[0].reason == "unsupported_type"
+        result = build_tracks(stanzas, RenderOptions(builders={"bigWigLike": BigWigSpec}))
+        assert result.skipped == []
+        assert result.tracks[0].to_dict()["id"] == "track-custom1"
+
+    def test_refuse_wins_over_builders(self):
+        stanzas = [_stanza("bw1", "bigWig", "https://example.com/1.bw")]
+        result = build_tracks(stanzas, RenderOptions(builders={"bigWig": BigWigSpec}, refuse={"bigWig": "no"}))
+        assert result.tracks == [] and result.skipped[0].reason == "refused_type"
+
+    def test_builders_do_not_change_the_default_map(self):
+        stanzas = [_stanza("hic1", "bigWig", "https://example.com/1.bw")]
+        build_tracks(stanzas, RenderOptions(builders={"bigWig": HiCSpec}))
+        assert isinstance(build_tracks(stanzas).tracks[0], gos.Track)
+
+    @pytest.mark.parametrize("builder", [None, dict, "BigWigSpec"])
+    def test_builder_must_be_a_trackspec_subclass(self, builder):
+        with pytest.raises(ValueError, match="TrackSpec subclass"):
+            RenderOptions(builders={"bigWig": builder})
+
+    def test_none_builder_points_to_refuse(self):
+        with pytest.raises(ValueError, match="use refuse"):
+            RenderOptions(builders={"bam": None})
+
+    def test_options_copy_the_callers_dicts(self):
+        refuse = {"bam": "no"}
+        options = RenderOptions(refuse=refuse)
+        refuse["bigWig"] = "no"
+        assert dict(options.refuse) == {"bam": "no"}

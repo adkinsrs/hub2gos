@@ -9,7 +9,7 @@ import itertools
 import logging
 
 import gosling as gos
-from .factory import TrackSpecFactory
+from .factory import TrackSpecFactory, TRACK_TYPE_MAP
 from .components import HiCSpec, DEFAULT_HIC_COLORSCALE
 from .containers import MultiWigSpec, HiCViewSpec
 from .exceptions import TrackUrlError
@@ -18,6 +18,7 @@ from .options import (
     RenderOptions,
     SkippedTrack,
     SKIP_EMPTY_CONTAINER,
+    SKIP_REFUSED_TYPE,
     SKIP_UNSUPPORTED_TYPE,
     SKIP_URL_CHECK,
 )
@@ -51,7 +52,8 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
     being reported.
 
     Palette colors (RenderOptions.palette, or colorblind mode) go to tracks in hub order, including tracks
-    that are hidden or skipped, so a track keeps its color when another track is hidden or fixed.
+    that are hidden or fail the URL check, so a track keeps its color when another track is hidden or fixed.
+    Refused and unsupported types take no color.
 
     Args:
         track_descriptors (list): A list of dictionaries, each representing a UCSC Trackhub track stanza.
@@ -69,6 +71,7 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
     colors = options.palette or (COLORBLIND_PALETTE if options.colorblind else None)
     color_cycle = itertools.cycle(colors) if colors else None
     hic_colorscale = COLORBLIND_HIC_COLORSCALE if options.colorblind else DEFAULT_HIC_COLORSCALE
+    type_map = {**TRACK_TYPE_MAP, **options.builders}
 
     def skip(stanza, reason, message, parent=None):
         logger.warning(message)
@@ -84,10 +87,18 @@ def build_tracks(track_descriptors: list, options: RenderOptions | None = None) 
     def create_track(stanza, parent=None):
         """Create the spec for one stanza, or report why it can't be drawn and return None."""
         name = stanza.get("track")
-        spec = TrackSpecFactory.create_track(stanza, x_axis=options.x_axis, url_check=options.url_check)
+        track_type = stanza.get("type")
+        if track_type in options.refuse:
+            skip(stanza, SKIP_REFUSED_TYPE,
+                 f"Track '{name}' ({track_type}) was skipped: {options.refuse[track_type]}", parent)
+            return None
+
+        spec = TrackSpecFactory.create_track(
+            stanza, type_map=type_map, x_axis=options.x_axis, url_check=options.url_check
+        )
         if spec is None:
             skip(stanza, SKIP_UNSUPPORTED_TYPE,
-                 f"Track '{name}' was skipped because its type '{stanza.get('type')}' is not supported.", parent)
+                 f"Track '{name}' was skipped because its type '{track_type}' is not supported.", parent)
             return None
 
         if isinstance(spec, HiCSpec):

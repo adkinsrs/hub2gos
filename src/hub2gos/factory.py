@@ -28,19 +28,20 @@ class TrackSpecFactory:
     """
 
     @staticmethod
-    def create_track(stanza: dict, **options):
+    def create_track(stanza: dict, type_map: dict | None = None, **options):
         """
         Create a Gosling TrackSpec instance based on the provided UCSC Trackhub track stanza.
 
         Args:
             stanza (dict): A parsed track stanza.
+            type_map (dict, optional): Track type -> TrackSpec subclass. Defaults to TRACK_TYPE_MAP.
             **options: Extra keyword arguments for the TrackSpec constructor, such as x_axis or url_check.
 
         Returns:
             TrackSpec or None: The spec instance, or None if the track type is not supported.
         """
         track_type = stanza.get("type")
-        spec_class = TRACK_TYPE_MAP.get(track_type)
+        spec_class = (TRACK_TYPE_MAP if type_map is None else type_map).get(track_type)
 
         if not spec_class:
             return None

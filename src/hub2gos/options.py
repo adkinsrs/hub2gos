@@ -6,12 +6,15 @@ compiler.build_tracks(). BuildResult is what comes back: the rendered tracks, pl
 SkippedTrack entry for every track that could not be drawn.
 """
 
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
+from types import MappingProxyType
 
-from .components import DEFAULT_URL_CHECK, DEFAULT_X_AXIS, VALID_URL_CHECKS, VALID_X_AXES
+from .components import DEFAULT_URL_CHECK, DEFAULT_X_AXIS, VALID_URL_CHECKS, VALID_X_AXES, TrackSpec
 
 # Reason codes for SkippedTrack.reason. Callers can use them to decide what to show users.
 SKIP_URL_CHECK = "url_check"                # the data URL can't be streamed by Gosling; the hub author should fix it
+SKIP_REFUSED_TYPE = "refused_type"          # the caller refused the track type (RenderOptions.refuse)
 SKIP_UNSUPPORTED_TYPE = "unsupported_type"  # hub2gos has no builder for the track type
 SKIP_EMPTY_CONTAINER = "empty_container"    # a multiWig container with no tracks that could be drawn
 
@@ -30,15 +33,23 @@ class RenderOptions:
             Hi-C tracks with the "cividis" color scale.
         palette (tuple[str, ...] | None): Colors to use instead of the hub's, assigned in hub order and repeated
             if there are more tracks than colors. Takes precedence over colorblind's palette.
+        builders (Mapping[str, type[TrackSpec]]): Track type -> TrackSpec subclass to use instead of the built-in
+            one, e.g. {"vcfTabix": MyVcfSpec}. Merged over factory.TRACK_TYPE_MAP, so it can also add a type.
+            A builder takes the same constructor arguments as TrackSpec.
+        refuse (Mapping[str, str]): Track type -> reason. Tracks of these types are left out and reported in
+            BuildResult.skipped with reason "refused_type", e.g. {"bam": "BAM tracks are too resource-intensive."}.
+            Refusal wins over builders.
 
     Raises:
-        ValueError: If x_axis or url_check is not one of the allowed values.
+        ValueError: If x_axis or url_check is not one of the allowed values, or a builder is not a TrackSpec subclass.
     """
 
     x_axis: str = DEFAULT_X_AXIS
     url_check: str = DEFAULT_URL_CHECK
     colorblind: bool = False
     palette: tuple[str, ...] | None = None
+    builders: Mapping[str, type[TrackSpec]] = field(default_factory=dict)
+    refuse: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self):
         if self.x_axis not in VALID_X_AXES:
@@ -48,6 +59,13 @@ class RenderOptions:
         # Store the palette as a tuple so the options stay immutable even if a list was passed.
         if self.palette is not None:
             object.__setattr__(self, "palette", tuple(self.palette))
+        for track_type, builder in self.builders.items():
+            if not (isinstance(builder, type) and issubclass(builder, TrackSpec)):
+                hint = " To leave a track type out, use refuse instead." if builder is None else ""
+                raise ValueError(f"builders['{track_type}'] must be a TrackSpec subclass; got {builder!r}.{hint}")
+        # Read-only copies, so changing the caller's dicts later doesn't change these options.
+        object.__setattr__(self, "builders", MappingProxyType(dict(self.builders)))
+        object.__setattr__(self, "refuse", MappingProxyType(dict(self.refuse)))
 
 
 @dataclass(frozen=True)
