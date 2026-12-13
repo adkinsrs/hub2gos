@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A stanza with no `track` field raises `HubValidationError` (still a `ValueError`).
 - `quick_viewer.html` loads gosling.js 1.0.7 (was 1.0.6), the same version gEAR uses.
 
+### Fixed
+
+- `fetch_trackdb_path` reads whole genomes.txt stanzas: `trackDb` no longer has to be the line right after `genome`, and an assembly name only matches exactly (asking for "mm1" no longer matches "mm10"). Ported from gEAR.
+
 ## [0.3.0]
 
 ### Added

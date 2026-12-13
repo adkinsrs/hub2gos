@@ -58,6 +58,37 @@ class TestParserFunctions:
         with pytest.raises(ValueError):
             fetch_trackdb_path(genomes_txt, "hg38")
 
+class TestFetchTrackdbPathStanzas:
+    """Regression: genomes.txt stanzas are not always "genome" followed directly by "trackDb"."""
+
+    def test_trackdb_not_on_line_after_genome(self):
+        """Regression: a trackDb line later in the stanza is found."""
+        genomes_txt = (
+            "genome mm10\n"
+            "twoBitPath mm10/mm10.2bit\n"
+            "trackDb mm10/trackDb.txt\n"
+        )
+        assert fetch_trackdb_path(genomes_txt, "mm10") == "mm10/trackDb.txt"
+
+    def test_assembly_name_prefix_does_not_match(self):
+        """Regression: asking for "mm1" must not match the "mm10" stanza."""
+        genomes_txt = "genome mm10\ntrackDb mm10/trackDb.txt\n"
+        with pytest.raises(ValueError):
+            fetch_trackdb_path(genomes_txt, "mm1")
+
+    def test_picks_the_requested_stanza_among_several(self):
+        """Regression: with several stanzas, the trackDb of the requested one is returned."""
+        genomes_txt = (
+            "genome hg38\n"
+            "trackDb hg38/trackDb.txt\n"
+            "\n"
+            "genome mm10\n"
+            "description Mouse\n"
+            "trackDb mm10/trackDb.txt\n"
+        )
+        assert fetch_trackdb_path(genomes_txt, "mm10") == "mm10/trackDb.txt"
+
+
 class TestValidateHubContents:
 
     @pytest.fixture
