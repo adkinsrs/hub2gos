@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - `load_hub` now fetches remote hub.txt, genomes.txt and trackDb files with a timeout (`FETCH_TIMEOUT`, 10 seconds), and refuses any URL that isn't http(s) or doesn't resolve to a public address, raising `HubValidationError`. This applies to the hub URL, a `genomesFile` or `trackDb` on another host, and every redirect, which is now followed one step at a time (at most `MAX_REDIRECTS`, 5) so each address is checked before it is requested. Before, these fetches had no timeout and no address check, so a hub URL from a user could reach internal hosts.
+- Resolving a track's `bigDataUrl` to its final URL (`parse_tracks_from_trackdb`, and so `load_hub` in standard mode) now follows redirects the same way, one at a time with each address checked first and at most `MAX_REDIRECTS`. Before, `requests` followed them itself and the address was checked only afterwards, so a public `bigDataUrl` that redirected to a private address made the server contact it. Any problem still keeps the URL as written.
 
 ### Added
 

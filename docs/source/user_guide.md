@@ -24,6 +24,8 @@ If you read the hub files yourself, parse them with `parse_hub_from_file()` (use
 
 When `load_hub()` is given a URL, it fetches the hub's text files (hub.txt, genomes.txt and trackDb.txt) only from http(s) URLs that resolve to a public address. This applies to redirect targets as well: each one is checked before it is requested. A URL that resolves to a private, loopback or link-local address, such as `localhost`, `10.x.x.x` or `169.254.169.254`, raises `HubValidationError` without being requested.
 
+The same check applies when a track's `bigDataUrl` is resolved to its final URL in standard mode. There, a problem doesn't stop the hub loading: the track keeps its `bigDataUrl` as written, and a warning is logged.
+
 The reason is that a web application often passes a hub URL from its users straight to `load_hub()`, and the request is then made from the application's server. Without this check, a user could point the server at addresses only it can reach, such as an internal service, a cloud provider's metadata address, or the server itself, and read back what they return. This is called server-side request forgery. Making public addresses the only default keeps an application safe without it having to add its own check.
 
 To load a hub that isn't on a public address:

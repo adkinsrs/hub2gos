@@ -109,14 +109,12 @@ def _normalize_track_dict(track: dict, resolve_urls: bool = False, trackdb_url: 
             # Resolve relative URLs
             if not url.startswith("http://") and not url.startswith("https://"):
                 url = urljoin(trackdb_url, url)
-            # Follow redirects only for safe public HTTP(S) URLs
+            # Follow redirects to the file's final URL, checking each address before it is requested.
+            # Any problem keeps the URL as written: resolving it is a convenience, not a requirement.
             try:
-                if _is_safe_public_http_url(url):
-                    response = requests.head(url, allow_redirects=True, timeout=10)
-                    if response.status_code == 200 and _is_safe_public_http_url(response.url):
-                        url = response.url
-                else:
-                    logger.warning(f"Skipping unsafe URL resolution for track '{normalized.get('track')}': {url}")
+                response, final_url = _request_public_url(requests.head, url)
+                if response.status_code == 200:
+                    url = final_url
             except Exception as e:
                 logger.warning(f"Could not resolve URL for track '{normalized.get('track')}': {e}")
         normalized["bigDataUrl"] = url
@@ -216,20 +214,32 @@ def _read_contents(path: str, is_url: bool=False) -> str:
             return f.read()
 
 def _fetch_public_url(url: str) -> str:
-    """
-    Fetch a URL's text, refusing any URL (including a redirect target) that isn't a public http(s) address.
+    """Fetch a URL's text, refusing any URL (including a redirect target) that isn't a public http(s) address."""
+    response, _ = _request_public_url(requests.get, url)
+    response.raise_for_status()
+    return response.text
 
-    Redirects are followed one at a time, so each address is checked before it is requested.
+def _request_public_url(request, url: str):
+    """
+    Make a request (requests.get or requests.head), following redirects one at a time.
+
+    Each URL, including every redirect target, is checked before it is requested, so the request
+    never reaches an address that isn't a public http(s) address.
+
+    Returns:
+        tuple: The final (non-redirect) response, and the URL it came from.
+
+    Raises:
+        HubValidationError: If a URL isn't public, or there are more than MAX_REDIRECTS redirects.
     """
     for _ in range(MAX_REDIRECTS + 1):
         if not _is_safe_public_http_url(url):
             raise HubValidationError(
-                f"Refusing to fetch '{url}': hub files must be at an http(s) URL that resolves to a public address."
+                f"Refusing to fetch '{url}': it must be an http(s) URL that resolves to a public address."
             )
-        response = requests.get(url, timeout=FETCH_TIMEOUT, allow_redirects=False)
+        response = request(url, timeout=FETCH_TIMEOUT, allow_redirects=False)
         if not response.is_redirect:
-            response.raise_for_status()
-            return response.text
+            return response, url
         url = urljoin(url, response.headers["Location"])
     raise HubValidationError(f"Gave up fetching '{url}' after {MAX_REDIRECTS} redirects.")
 

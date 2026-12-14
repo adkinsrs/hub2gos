@@ -1,8 +1,10 @@
 """Unit tests for hub2gos.parser module."""
 
 import socket
+from urllib.parse import urljoin
 
 import pytest
+import requests
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 from hub2gos.parser import (
@@ -41,12 +43,16 @@ class TestParserFunctions:
         assert len(track_stanzas) > 0
 
     def test_parse_tracks_from_trackdb(self):
-        trackdb_path = DATA_DIR / "normalMode" / "trackDb.txt"
+        trackdb_path = DATA_DIR / "normalMode" / "mm10" / "trackDb.txt"
         if not trackdb_path.exists():
             pytest.skip("Test data not found")
 
         trackdb_txt = trackdb_path.read_text()
-        tracks = parse_tracks_from_trackdb(trackdb_txt, "http://example.com/")
+        # Resolve every host to a public address and answer every HEAD with 404, so nothing touches the network.
+        public = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+        with patch("hub2gos.parser.socket.getaddrinfo", return_value=public), \
+             patch("hub2gos.parser.requests.head", side_effect=_FakeServer({}).head):
+            tracks = parse_tracks_from_trackdb(trackdb_txt, "http://example.com/")
 
         assert isinstance(tracks, list)
         assert len(tracks) > 0
@@ -344,6 +350,87 @@ class TestNormalizeTrackDict:
         result = _normalize_track_dict(track)
         assert "bigDataUrl" not in result
         assert result["container"] == "multiWig"
+
+
+class _FakeServer:
+    """
+    Stands in for requests.head. Each URL answers with a status and, for a redirect, a Location.
+    Like requests, it follows redirects itself when allow_redirects=True. Every URL it is asked
+    for is recorded in .requested, so a test can check which addresses were contacted.
+    """
+
+    def __init__(self, routes):
+        self.routes = routes
+        self.requested = []
+
+    def head(self, url, allow_redirects=True, timeout=None, **kwargs):
+        for _ in range(30):  # requests' own redirect limit
+            self.requested.append(url)
+            status, location = self.routes.get(url, (404, None))
+            if not (allow_redirects and location):
+                break
+            url = urljoin(url, location)
+        else:
+            raise requests.TooManyRedirects("Exceeded 30 redirects.")
+        response = MagicMock()
+        response.url = url
+        response.status_code = status
+        response.is_redirect = location is not None
+        response.headers = {"Location": location} if location else {}
+        return response
+
+
+TRACKDB = """track t1
+type bigWig
+bigDataUrl https://example.com/t1.bw
+shortLabel t1
+longLabel t1
+visibility dense
+"""
+
+
+class TestBigDataUrlRedirectSafety:
+    """Regression: resolving a track's bigDataUrl let requests follow redirects on its own.
+
+    Redirect targets were checked only after they had been requested, so a public bigDataUrl that
+    redirected to a private address made the server contact that address. Each hop must be checked
+    before it is requested, with the same limit on redirects as load_hub.
+    """
+
+    ADDRESSES = {"example.com": "93.184.216.34", "cdn.example.com": "93.184.216.35",
+                 "internal.example": "10.0.0.5"}
+
+    @pytest.fixture(autouse=True)
+    def production_mode(self, monkeypatch):
+        monkeypatch.delenv("ENVIRONMENT", raising=False)
+
+    def _parse(self, server):
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
+             patch("hub2gos.parser.requests.head", side_effect=server.head):
+            return parse_tracks_from_trackdb(TRACKDB, "https://example.com/trackDb.txt")
+
+    def test_redirect_to_a_private_address_is_not_requested(self):
+        server = _FakeServer({
+            "https://example.com/t1.bw": (302, "http://internal.example/t1.bw"),
+            "http://internal.example/t1.bw": (200, None),
+        })
+        tracks = self._parse(server)
+        assert "http://internal.example/t1.bw" not in server.requested
+        assert tracks[0]["bigDataUrl"] == "https://example.com/t1.bw"
+
+    def test_redirect_to_a_public_address_is_resolved(self):
+        server = _FakeServer({
+            "https://example.com/t1.bw": (301, "https://cdn.example.com/files/t1.bw"),
+            "https://cdn.example.com/files/t1.bw": (200, None),
+        })
+        tracks = self._parse(server)
+        assert tracks[0]["bigDataUrl"] == "https://cdn.example.com/files/t1.bw"
+
+    def test_endless_redirects_give_up_and_keep_the_url_as_written(self):
+        server = _FakeServer({"https://example.com/t1.bw": (302, "https://example.com/t1.bw")})
+        tracks = self._parse(server)
+        assert len(server.requested) == MAX_REDIRECTS + 1
+        assert tracks[0]["bigDataUrl"] == "https://example.com/t1.bw"
 
 
 class TestParseTrackStanzas:
