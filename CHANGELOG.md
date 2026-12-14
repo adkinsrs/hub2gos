@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** the deprecated module names `hub2gos.components`, `hub2gos.containers`, `hub2gos.factory` and `hub2gos.compiler`, renamed in 0.6.0, are gone. Import from `hub2gos.tracks`, `hub2gos.views`, `hub2gos.track_factory` and `hub2gos.build` instead, or from the `hub2gos` package itself. Imports from the package are unchanged.
+
 ## [0.7.1] - 2026-12-14
 
 ### Deprecated
