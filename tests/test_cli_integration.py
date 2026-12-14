@@ -163,6 +163,21 @@ class TestCliEdgeCases:
         assert result.returncode == 0
         assert "trackhub" in result.stdout.lower()
 
+    @pytest.mark.parametrize("flags, expected", [((), False), (("--allow-private-urls",), True)])
+    def test_allow_private_urls_reaches_load_hub(self, run_cli, monkeypatch, flags, expected):
+        import hub2gos.cli
+        seen = {}
+        real_load_hub = hub2gos.cli.load_hub
+
+        def recording_load_hub(*args, **kwargs):
+            seen.update(kwargs)
+            return real_load_hub(*args, **kwargs)
+
+        monkeypatch.setattr(hub2gos.cli, "load_hub", recording_load_hub)
+        result = run_cli(ONE_FILE_HUB, *flags)
+        assert result.returncode == 0, result.stderr
+        assert seen["allow_private_urls"] is expected
+
     def test_no_args_exits_zero(self, run_cli):
         result = run_cli()
         assert result.returncode == 0

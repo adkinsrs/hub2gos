@@ -37,7 +37,7 @@ If a gEAR checkout exists locally (often a sibling directory `../gEAR`), it is r
 
 - Supported Python is 3.11 to 3.14 (the CI matrix). Don't use syntax newer than 3.11, such as PEP 695 `type` aliases or generic class syntax.
 - Use the module `logger` (`logging.getLogger(__name__)`), never `print`, except for CLI output. The package installs a `NullHandler` in `__init__.py`, so library code must not configure logging.
-- Library code shouldn't read environment variables or global config. Pass behavior in as arguments. The `ENVIRONMENT` check in `parser._is_safe_public_http_url` is a gEAR holdover that should become a parameter.
+- Library code shouldn't read environment variables or global config. Pass behavior in as arguments, as `load_hub(allow_private_urls=...)` does.
 - Keep network I/O in the loading functions. Parsing and spec building take plain data and make no network calls.
 - Every network request needs a timeout.
 - Hub fields starting with `gos_` are hub2gos's own extension fields, such as `gos_url`. They pass through parsing untouched.

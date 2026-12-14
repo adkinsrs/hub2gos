@@ -279,11 +279,20 @@ class TestIsSafePublicHttpUrl:
         with patch("hub2gos.parser.socket.getaddrinfo", side_effect=Exception("DNS failure")):
             assert _is_safe_public_http_url("https://example.com/file.bigWig") is False
 
-    def test_development_env_allows_local(self):
-        with patch("hub2gos.parser.os.getenv", return_value="development"):
-            with patch("hub2gos.parser.socket.getaddrinfo") as mock_dns:
-                mock_dns.return_value = [(None, None, None, None, ("127.0.0.1", None))]
-                assert _is_safe_public_http_url("http://localhost/file.bigWig") is True
+    def test_allow_private_urls_allows_local(self):
+        with patch("hub2gos.parser.socket.getaddrinfo") as mock_dns:
+            mock_dns.return_value = [(None, None, None, None, ("127.0.0.1", None))]
+            assert _is_safe_public_http_url("http://localhost/file.bigWig", allow_private_urls=True) is True
+
+    def test_allow_private_urls_still_requires_http(self):
+        assert _is_safe_public_http_url("file:///etc/passwd", allow_private_urls=True) is False
+
+    def test_environment_variable_no_longer_allows_local(self, monkeypatch):
+        """ENVIRONMENT=development used to turn the check off; hub2gos no longer reads it."""
+        monkeypatch.setenv("ENVIRONMENT", "development")
+        with patch("hub2gos.parser.socket.getaddrinfo") as mock_dns:
+            mock_dns.return_value = [(None, None, None, None, ("127.0.0.1", None))]
+            assert _is_safe_public_http_url("http://localhost/file.bigWig") is False
 
 
 class TestNormalizeTrackDict:
@@ -400,14 +409,10 @@ class TestBigDataUrlRedirectSafety:
     ADDRESSES = {"example.com": "93.184.216.34", "cdn.example.com": "93.184.216.35",
                  "internal.example": "10.0.0.5"}
 
-    @pytest.fixture(autouse=True)
-    def production_mode(self, monkeypatch):
-        monkeypatch.delenv("ENVIRONMENT", raising=False)
-
-    def _parse(self, server):
+    def _parse(self, server, **options):
         with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
              patch("hub2gos.parser.requests.head", side_effect=server.head):
-            return parse_tracks_from_trackdb(TRACKDB, "https://example.com/trackDb.txt")
+            return parse_tracks_from_trackdb(TRACKDB, "https://example.com/trackDb.txt", **options)
 
     def test_redirect_to_a_private_address_is_not_requested(self):
         server = _FakeServer({
@@ -417,6 +422,14 @@ class TestBigDataUrlRedirectSafety:
         tracks = self._parse(server)
         assert "http://internal.example/t1.bw" not in server.requested
         assert tracks[0]["bigDataUrl"] == "https://example.com/t1.bw"
+
+    def test_allow_private_urls_follows_a_redirect_to_a_private_address(self):
+        server = _FakeServer({
+            "https://example.com/t1.bw": (302, "http://internal.example/t1.bw"),
+            "http://internal.example/t1.bw": (200, None),
+        })
+        tracks = self._parse(server, allow_private_urls=True)
+        assert tracks[0]["bigDataUrl"] == "http://internal.example/t1.bw"
 
     def test_redirect_to_a_public_address_is_resolved(self):
         server = _FakeServer({
@@ -604,10 +617,6 @@ class TestLoadHubRemoteFetchSafety:
 
     ADDRESSES = {"example.com": "93.184.216.34", "internal.example": "10.0.0.5"}
 
-    @pytest.fixture(autouse=True)
-    def production_mode(self, monkeypatch):
-        monkeypatch.delenv("ENVIRONMENT", raising=False)
-
     def test_every_fetch_has_a_timeout(self):
         with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
              patch("hub2gos.parser.requests.get", return_value=_response(ONE_FILE_HUB)) as mock_get:
@@ -657,6 +666,13 @@ class TestLoadHubRemoteFetchSafety:
             with pytest.raises(HubValidationError, match="redirects"):
                 load_hub("https://example.com/hub.txt")
         assert mock_get.call_count == MAX_REDIRECTS + 1
+
+    def test_allow_private_urls_fetches_a_private_hub(self):
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
+             patch("hub2gos.parser.requests.get", return_value=_response(ONE_FILE_HUB)) as mock_get:
+            stanzas = load_hub("http://internal.example/hub.txt", allow_private_urls=True)
+        assert [stanza["track"] for stanza in stanzas] == ["t1"]
+        assert mock_get.call_args.kwargs["timeout"]
 
 
 class TestJoinPath:

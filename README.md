@@ -56,13 +56,13 @@ docker run -v $(pwd):/data ghcr.io/adkinsrs/hub2gos /data/hub.txt
 ```text
 usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY]
                              [--x-axis {none,top,bottom}] [--colorblind]
-                             [--strict-urls] [-v]
+                             [--strict-urls] [--allow-private-urls] [-v]
                              hub_file
 
 Convert UCSC TrackHub track information to a Gosling Spec
 
 positional arguments:
-  hub_file              Path to local hub.txt file. Supports both standard and useOneFile modes.
+  hub_file              Path or http(s) URL to a hub.txt file. Supports both standard and useOneFile modes.
 
 options:
   -h, --help            show this help message and exit
@@ -79,6 +79,8 @@ options:
                         and use the 'cividis' color scale for Hi-C tracks
   --strict-urls         Stop with an error when a track's data URL can't be streamed by Gosling,
                         instead of warning and leaving the track out
+  --allow-private-urls  Fetch a hub URL even if it, or a URL it leads to, is on a private or local
+                        address (e.g. a development server at localhost). Only use with hubs you trust
   -v, --verbose         Enable detailed logging output
 ```
 

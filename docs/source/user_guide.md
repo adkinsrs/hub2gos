@@ -31,7 +31,7 @@ The reason is that a web application often passes a hub URL from its users strai
 To load a hub that isn't on a public address:
 
 * Pass a local file path instead of a URL. Files on disk are read directly, with no address check.
-* For development with a local web server, set the environment variable `ENVIRONMENT=development`, which turns the check off. This is a holdover from gEAR and is planned to become an explicit option.
+* Pass `allow_private_urls=True` to `load_hub()` (or `parse_tracks_from_trackdb()`), or `--allow-private-urls` on the command line, for example for a hub on a local development server. This turns the check off for that call, so only use it with hub URLs you trust, never with one a user typed in.
 
 Each fetch has a timeout (`FETCH_TIMEOUT`, 10 seconds). This limits how long hub2gos waits to connect, and then how long it waits between chunks of data. It doesn't limit total download time, so a large or slow file that keeps sending data isn't cut off. hub2gos never downloads track data such as BAM or bigWig files: Gosling reads those in the browser, straight from the URLs in the spec.
 

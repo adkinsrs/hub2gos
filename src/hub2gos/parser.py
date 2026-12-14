@@ -32,15 +32,18 @@ MAX_REDIRECTS = 5
 HUB_FIELDS = ["hub", "shortLabel", "longLabel", "email", "useOneFile", "genome", "genomesFile"]
 TRACK_FIELDS = ["track", "name", "type", "bigDataUrl", "shortLabel", "longLabel", "visibility", "color", "autoScale", "container", "parent"]
 
-def _is_safe_public_http_url(url: str) -> bool:
-    """Return True if URL is HTTP(S) and resolves only to public IP addresses."""
+def _is_safe_public_http_url(url: str, allow_private_urls: bool = False) -> bool:
+    """
+    Return True if URL is HTTP(S) and resolves only to public IP addresses.
+
+    With allow_private_urls, any http(s) URL passes, e.g. a hub on a local development server.
+    """
     try:
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
             return False
 
-        # Allow all URLs in development environment to facilitate testing with local servers.
-        if os.getenv("ENVIRONMENT", "production").lower() == "development":
+        if allow_private_urls:
             return True
 
         host = parsed.hostname
@@ -64,7 +67,8 @@ def _is_safe_public_http_url(url: str) -> bool:
         return False
 
 
-def _normalize_track_dict(track: dict, resolve_urls: bool = False, trackdb_url: str = "") -> dict:
+def _normalize_track_dict(track: dict, resolve_urls: bool = False, trackdb_url: str = "",
+                          allow_private_urls: bool = False) -> dict:
     """
     Normalize a track dictionary to consistent field names and formats.
 
@@ -112,7 +116,7 @@ def _normalize_track_dict(track: dict, resolve_urls: bool = False, trackdb_url: 
             # Follow redirects to the file's final URL, checking each address before it is requested.
             # Any problem keeps the URL as written: resolving it is a convenience, not a requirement.
             try:
-                response, final_url = _request_public_url(requests.head, url)
+                response, final_url = _request_public_url(requests.head, url, allow_private_urls)
                 if response.status_code == 200:
                     url = final_url
             except Exception as e:
@@ -121,7 +125,8 @@ def _normalize_track_dict(track: dict, resolve_urls: bool = False, trackdb_url: 
 
     return normalized
 
-def _parse_track_stanzas(lines, resolve_urls: bool = False, trackdb_url: str = "") -> list:
+def _parse_track_stanzas(lines, resolve_urls: bool = False, trackdb_url: str = "",
+                         allow_private_urls: bool = False) -> list:
     """
     Internal helper to parse track stanzas from any line-based format.
 
@@ -155,7 +160,7 @@ def _parse_track_stanzas(lines, resolve_urls: bool = False, trackdb_url: str = "
         # Start of new track stanza
         if line.startswith("track "):
             if current_track:
-                track_list.append(_normalize_track_dict(current_track, resolve_urls, trackdb_url))
+                track_list.append(_normalize_track_dict(current_track, resolve_urls, trackdb_url, allow_private_urls))
             current_track = {"track": line.split(" ", 1)[1]}
 
         # Parse track fields (only if we're inside a track stanza)
@@ -167,7 +172,7 @@ def _parse_track_stanzas(lines, resolve_urls: bool = False, trackdb_url: str = "
 
     # Don't forget the last track
     if current_track:
-        track_list.append(_normalize_track_dict(current_track, resolve_urls, trackdb_url))
+        track_list.append(_normalize_track_dict(current_track, resolve_urls, trackdb_url, allow_private_urls))
 
     return track_list
 
@@ -189,13 +194,14 @@ def _get_parent(path: str, is_url: bool=False) -> str:
     else:
         return str(Path(path).parent)
 
-def _read_contents(path: str, is_url: bool=False) -> str:
+def _read_contents(path: str, is_url: bool=False, allow_private_urls: bool = False) -> str:
     """
     Read the contents of a file or URL.
 
     Args:
         path (str): Path to a local file or URL.
         is_url (bool): Whether the path is a URL.
+        allow_private_urls (bool): Fetch a URL even if it doesn't resolve to a public address.
 
     Returns:
         str: Contents of the file or URL.
@@ -206,25 +212,25 @@ def _read_contents(path: str, is_url: bool=False) -> str:
         requests.RequestException: If the URL cannot be fetched.
     """
     if is_url:
-        return _fetch_public_url(path)
+        return _fetch_public_url(path, allow_private_urls)
     else:
         if not os.path.isfile(path):
             raise FileNotFoundError(f"File not found: {path}")
         with open(path, "r") as f:
             return f.read()
 
-def _fetch_public_url(url: str) -> str:
+def _fetch_public_url(url: str, allow_private_urls: bool = False) -> str:
     """Fetch a URL's text, refusing any URL (including a redirect target) that isn't a public http(s) address."""
-    response, _ = _request_public_url(requests.get, url)
+    response, _ = _request_public_url(requests.get, url, allow_private_urls)
     response.raise_for_status()
     return response.text
 
-def _request_public_url(request, url: str):
+def _request_public_url(request, url: str, allow_private_urls: bool = False):
     """
     Make a request (requests.get or requests.head), following redirects one at a time.
 
     Each URL, including every redirect target, is checked before it is requested, so the request
-    never reaches an address that isn't a public http(s) address.
+    never reaches an address that isn't a public http(s) address (unless allow_private_urls).
 
     Returns:
         tuple: The final (non-redirect) response, and the URL it came from.
@@ -233,7 +239,7 @@ def _request_public_url(request, url: str):
         HubValidationError: If a URL isn't public, or there are more than MAX_REDIRECTS redirects.
     """
     for _ in range(MAX_REDIRECTS + 1):
-        if not _is_safe_public_http_url(url):
+        if not _is_safe_public_http_url(url, allow_private_urls):
             raise HubValidationError(
                 f"Refusing to fetch '{url}': it must be an http(s) URL that resolves to a public address."
             )
@@ -292,13 +298,16 @@ def fetch_trackdb_path(genomes_txt: str, assembly: str) -> str:
 
     raise ValueError(f"Assembly {assembly} not found in genomes.txt or trackDb entry is missing.")
 
-def load_hub(hub_path: str, assembly: str | None = None) -> list[dict]:
+def load_hub(hub_path: str, assembly: str | None = None, *, allow_private_urls: bool = False) -> list[dict]:
     """
     Orchestrates loading and parsing a UCSC Trackhub from a local or remote source.
 
     Args:
         hub_path (str): Path or URL to a hub.txt file.
         assembly (str, optional): Genome assembly (required for standard multi-file mode).
+        allow_private_urls (bool, optional): Fetch remote hub files, and resolve bigDataUrls, even when
+            they don't resolve to a public address (e.g. a local development server). Defaults to False.
+            Only turn this on for hub URLs you trust.
 
     Returns:
         list[dict]: List of parsed track stanza dictionaries ready for compilation.
@@ -315,7 +324,7 @@ def load_hub(hub_path: str, assembly: str | None = None) -> list[dict]:
     if hub_path.startswith("http://") or hub_path.startswith("https://"):
         is_url = True
 
-    hub_contents = _read_contents(hub_path, is_url)
+    hub_contents = _read_contents(hub_path, is_url, allow_private_urls)
 
     hub_json, stanzas = parse_hub_from_file(hub_contents)
 
@@ -337,29 +346,31 @@ def load_hub(hub_path: str, assembly: str | None = None) -> list[dict]:
     genomes_file = _join_path(hub_dir, hub_json.get("genomesFile", "genomes.txt"), is_url)
     logger.debug(f"Looking for genomes.txt at {genomes_file}")
 
-    genomes_contents = _read_contents(genomes_file, is_url)
+    genomes_contents = _read_contents(genomes_file, is_url, allow_private_urls)
     trackdb_path = fetch_trackdb_path(genomes_contents, assembly)
 
     trackdb_file = _join_path(hub_dir, trackdb_path, is_url)
     logger.debug(f"Looking for trackDb.txt at {trackdb_file}")
 
-    trackdb_contents = _read_contents(trackdb_file, is_url)
+    trackdb_contents = _read_contents(trackdb_file, is_url, allow_private_urls)
 
     try:
-        stanzas = parse_tracks_from_trackdb(trackdb_contents, trackdb_file)
+        stanzas = parse_tracks_from_trackdb(trackdb_contents, trackdb_file, allow_private_urls=allow_private_urls)
     except HubValidationError as e:
         raise HubValidationError(f"Failed to parse trackDb from {trackdb_file}: {str(e)}") from e
 
     validate_track_contents(stanzas)
     return stanzas
 
-def parse_tracks_from_trackdb(trackdb_txt: str, trackdb_url: str) -> list[dict]:
+def parse_tracks_from_trackdb(trackdb_txt: str, trackdb_url: str, *, allow_private_urls: bool = False) -> list[dict]:
     """
     Parse track stanzas from a UCSC trackDb.txt file.
 
     Args:
         trackdb_txt (str): The contents of a UCSC trackDb.txt file.
         trackdb_url (str): The base URL of the trackDb.txt file (used to resolve relative URLs).
+        allow_private_urls (bool, optional): Resolve bigDataUrls even when they (or a redirect) don't
+            resolve to a public address. Defaults to False.
 
     Returns:
         list: A list of dictionaries, each representing a track with keys like 'track', 'type',
@@ -377,7 +388,8 @@ def parse_tracks_from_trackdb(trackdb_txt: str, trackdb_url: str) -> list[dict]:
             "visibility": "dense",
         }
     """
-    return _parse_track_stanzas(trackdb_txt.splitlines(), resolve_urls=True, trackdb_url=trackdb_url)
+    return _parse_track_stanzas(trackdb_txt.splitlines(), resolve_urls=True, trackdb_url=trackdb_url,
+                                allow_private_urls=allow_private_urls)
 
 def parse_hub_from_file(hub_txt: str) -> tuple[dict, list[dict]]:
     """
