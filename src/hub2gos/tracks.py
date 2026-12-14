@@ -272,6 +272,9 @@ class BigInteractSpec(TrackSpec):
     This class is designed to handle BigInteract data visualization using a BEDDB-formatted file, which is typically stored on a HiGlass server.
 
     Arcs are drawn in the track color. Set "gos_flip on" in the stanza to draw them downward.
+
+    The tileset must be built from a BED file whose first columns are chromosome, start, end and,
+    optionally, strand. Each row is drawn as one arc from start to end. Strand is read but not used.
     """
 
     def get_encoding(self, width, height, prefix="", is_child=False):

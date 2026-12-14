@@ -122,6 +122,8 @@ This utility will return a Gosling Spec for the UCSC trackhub input, but does no
 
 BigInteract and HiC tracks point at HiGlass tilesets, so only the URL scheme is checked for them. Set `gos_flip on` in a BigInteract stanza to draw its arcs downward.
 
+The BigInteract tileset must be built from a BED file in which the first columns are, in order: chromosome, start, end, and optionally strand. hub2gos draws each row as one arc from start (column 2) to end (column 3). The strand column is read but not used. The other columns are ignored. For splice junctions, a STAR `SJ.out.tab` file already has this layout, so you can aggregate it directly: run `clodius aggregate bedfile --assembly <genome> --chromsizes-filename <chromInfo> <file>`, then `higlass-manage ingest <file>.beddb`. A BED made straight from a bigInteract file does not have this layout: its column 4 is the interaction name, and its strands are in columns 13 and 18.
+
 > ⚠️ **Performance Note on BAM Tracks:** While natively supported by Gosling, rendering BAM files over a broad genomic coordinate range can degrade client-side performance. For better performance, consider converting BAM files to BigWig (for depth density) or BigBed/BED (for structural mutations) during your server pipeline staging.
 
 ### Crucial Constraints
