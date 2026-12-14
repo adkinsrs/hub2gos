@@ -143,6 +143,22 @@ from hub2gos import validate_track_contents
 validate_track_contents(stanzas, allowed_types=["bigWig", "bigBed", "bigInteract", "hic", "vcfTabix"])
 ```
 
+A track whose data file has the wrong ending, such as a bigWig called `signal.txt`, would otherwise be left out with reason `url_check` every time the hub is drawn. To tell the hub's author at upload instead, list the track types to check:
+
+```python
+validate_track_contents(
+    stanzas,
+    check_extensions=["bigWig", "vcfTabix"],
+    file_names={"signal": "signal.bw"},  # optional: files not uploaded yet
+)
+```
+
+* `check_extensions` checks each listed type against the endings in its track class's `URL_EXTENSIONS`: `.bw` or `.bigwig` for bigWig, `.vcf.gz` for vcfTabix, `.bed.gz` for bigBed, `.bam` for BAM. The file checked is the one Gosling will read: `gos_url` if set, otherwise `bigDataUrl`. A query string is ignored, and case doesn't matter. A wrong ending raises `HubValidationError` naming the track and the accepted endings.
+* Leave out types you convert before drawing. A bigBed is still `.bb` until you point `gos_url` at a `.bed.gz`. bigInteract and Hi-C tracks read HiGlass tilesets, which have no file ending, so listing them raises `ValueError`.
+* `file_names` maps a track name to a file name to check instead of the track's URL, for a file that hasn't been uploaded yet.
+
+The check looks only at the name. hub2gos doesn't fetch the file, or check that a `.vcf.gz` or `.bed.gz` has its `.tbi` index next to it.
+
 ## Hi-C tracks
 
 Each Hi-C track is drawn in its own square view, `width` pixels on each side, with id `{prefix}view-{track}`. The matrix inside has id `{prefix}track-{track}`.

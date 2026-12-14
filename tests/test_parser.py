@@ -175,6 +175,73 @@ class TestValidateTrackContents:
             validate_track_contents(valid_track_stanzas)
 
 
+def _data_track(name, track_type, url, **extra):
+    return {"track": name, "type": track_type, "shortLabel": name, "longLabel": name,
+            "visibility": "dense", "bigDataUrl": url, **extra}
+
+
+class TestValidateTrackExtensions:
+    """check_extensions rejects a data file Gosling can't read, at upload instead of at every view."""
+
+    CHECKED = ("bigWig", "vcfTabix")
+
+    def test_no_check_by_default(self):
+        validate_track_contents([_data_track("signal", "bigWig", "https://example.com/signal.txt")])
+
+    def test_bigwig_with_wrong_ending_is_rejected(self):
+        stanzas = [_data_track("signal", "bigWig", "https://example.com/signal.txt")]
+        with pytest.raises(HubValidationError) as error:
+            validate_track_contents(stanzas, check_extensions=self.CHECKED)
+        assert str(error.value) == (
+            "Track 'signal' (bigWig) points to 'https://example.com/signal.txt', but Gosling can only read "
+            "bigWig files ending in .bw or .bigwig. Please rename the file or fix bigDataUrl and try again."
+        )
+
+    def test_vcf_must_be_bgzipped(self):
+        stanzas = [_data_track("variants", "vcfTabix", "https://example.com/variants.vcf")]
+        with pytest.raises(HubValidationError, match="'variants' \\(vcfTabix\\).*ending in .vcf.gz\\."):
+            validate_track_contents(stanzas, check_extensions=self.CHECKED)
+
+    def test_ending_is_case_insensitive_and_ignores_the_query_string(self):
+        stanzas = [
+            _data_track("a", "bigWig", "https://example.com/a.BW?dl=1"),
+            _data_track("b", "vcfTabix", "https://example.com/b.VCF.GZ#top"),
+        ]
+        validate_track_contents(stanzas, check_extensions=self.CHECKED)
+
+    def test_gos_url_is_checked_instead_of_bigdataurl(self):
+        stanza = _data_track("signal", "bigWig", "https://example.com/signal.bw",
+                             gos_url="https://example.com/signal.txt")
+        with pytest.raises(HubValidationError, match="'https://example.com/signal.txt'.*fix gos_url"):
+            validate_track_contents([stanza], check_extensions=self.CHECKED)
+
+    def test_types_not_listed_are_not_checked(self):
+        # A bigBed is still .bb at upload; the caller converts it and sets gos_url later.
+        stanzas = [_data_track("peaks", "bigBed", "https://example.com/peaks.bb")]
+        validate_track_contents(stanzas, check_extensions=self.CHECKED)
+
+    def test_uploaded_file_name_is_checked_instead_of_the_url(self):
+        stanzas = [_data_track("signal", "bigWig", "")]
+        validate_track_contents(stanzas, check_extensions=self.CHECKED, file_names={"signal": "signal.bigWig"})
+        with pytest.raises(HubValidationError, match="points to 'signal.txt'.*upload it again"):
+            validate_track_contents(stanzas, check_extensions=self.CHECKED, file_names={"signal": "signal.txt"})
+
+    def test_empty_url_with_no_file_name_is_not_checked(self):
+        validate_track_contents([_data_track("signal", "bigWig", "")], check_extensions=self.CHECKED)
+
+    def test_multiwig_container_has_no_file_to_check(self):
+        stanzas = [
+            {"track": "group", "type": "bigWig", "container": "multiWig", "shortLabel": "Group",
+             "longLabel": "Group", "visibility": "dense"},
+            _data_track("member", "bigWig", "https://example.com/member.bw", parent="group"),
+        ]
+        validate_track_contents(stanzas, check_extensions=self.CHECKED)
+
+    def test_type_without_file_endings_is_a_caller_error(self):
+        with pytest.raises(ValueError, match="'bigInteract'"):
+            validate_track_contents([], check_extensions=["bigInteract"])
+
+
 class TestIsSafePublicHttpUrl:
 
     def test_valid_public_url_returns_true(self):

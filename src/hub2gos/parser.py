@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 from .exceptions import HubValidationError
+from .track_factory import TRACK_TYPE_MAP
 
 logger = logging.getLogger(__name__)
 
@@ -417,7 +418,7 @@ def validate_hub_contents(hub_json: dict) -> None:
             "Please add one and try again."
         )
 
-def validate_track_contents(track_stanzas: list, allowed_types=None) -> None:
+def validate_track_contents(track_stanzas: list, allowed_types=None, check_extensions=None, file_names=None) -> None:
     """
     Validate the contents of track stanzas parsed from a UCSC Trackhub.
 
@@ -427,12 +428,21 @@ def validate_track_contents(track_stanzas: list, allowed_types=None) -> None:
         track_stanzas (list): List of dictionaries, each representing a track stanza.
         allowed_types (Iterable[str], optional): Track types to accept. Defaults to VALID_TYPES. An application
             can pass a narrower list to reject a type when a hub is uploaded, e.g. one without "bam".
+        check_extensions (Iterable[str], optional): Track types whose data file must end with a file ending
+            Gosling can read (the type's TrackSpec.URL_EXTENSIONS, e.g. ".bw" or ".bigwig" for bigWig).
+            The file checked is gos_url if set, otherwise bigDataUrl, ignoring any query string. Defaults to
+            no check. Leave out types the caller converts before drawing (e.g. bigBed, before gos_url is set).
+        file_names (Mapping[str, str], optional): Track name -> file name to check instead of the track's
+            URL, for a file that hasn't been uploaded yet.
 
     Raises:
         HubValidationError: With a message for the hub's author naming the track and the problem.
+        ValueError: If check_extensions names a track type that has no list of file endings.
     """
 
     allowed = list(VALID_TYPES if allowed_types is None else allowed_types)
+    accepted_extensions = _accepted_extensions(check_extensions or [])
+    file_names = file_names or {}
 
     for track in track_stanzas:
         required_track_fields = ["track", "type", "shortLabel", "longLabel", "visibility"]
@@ -489,3 +499,42 @@ def validate_track_contents(track_stanzas: list, allowed_types=None) -> None:
                         "track isn't a valid container track. Please check the 'parent' field and "
                         "try again."
                     )
+
+        if track["type"] in accepted_extensions and "container" not in track:
+            _check_file_extension(track, accepted_extensions[track["type"]], file_names)
+
+
+def _accepted_extensions(track_types) -> dict:
+    """Map each track type to the file endings Gosling can read for it (its TrackSpec.URL_EXTENSIONS)."""
+    accepted = {}
+    for track_type in track_types:
+        spec_class = TRACK_TYPE_MAP.get(track_type)
+        if spec_class is None or not spec_class.URL_EXTENSIONS:
+            raise ValueError(
+                f"check_extensions can't check '{track_type}' tracks: hub2gos has no list of file endings for that type."
+            )
+        accepted[track_type] = spec_class.URL_EXTENSIONS
+    return accepted
+
+
+def _check_file_extension(track: dict, extensions: tuple, file_names) -> None:
+    """Raise HubValidationError if the track's data file doesn't end with one of the extensions."""
+    uploaded_name = file_names.get(track["track"])
+    if uploaded_name:
+        file_name, path = uploaded_name, uploaded_name
+        fix = "rename the file and upload it again"
+    else:
+        field = "gos_url" if track.get("gos_url") else "bigDataUrl"
+        file_name = track.get(field)
+        if not file_name:
+            return  # Nothing to check yet; a missing data URL is reported elsewhere.
+        path = urlparse(file_name).path  # Leaves out any query string
+        fix = f"rename the file or fix {field}"
+
+    if path.lower().endswith(extensions):
+        return
+    endings = extensions[0] if len(extensions) == 1 else f"{', '.join(extensions[:-1])} or {extensions[-1]}"
+    raise HubValidationError(
+        f"Track '{track['track']}' ({track['type']}) points to '{file_name}', but Gosling can only read "
+        f"{track['type']} files ending in {endings}. Please {fix} and try again."
+    )
