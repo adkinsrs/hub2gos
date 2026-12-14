@@ -1,8 +1,8 @@
-"""Unit tests for hub2gos.factory module."""
+"""Unit tests for hub2gos.track_factory module."""
 
 import pytest
-from hub2gos.factory import TrackSpecFactory
-from hub2gos.components import (
+from hub2gos.track_factory import TrackSpecFactory
+from hub2gos.tracks import (
     BamSpec,
     BigWigSpec,
     BedSpec,

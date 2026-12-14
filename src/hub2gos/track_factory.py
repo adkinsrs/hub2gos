@@ -4,7 +4,7 @@ Takes an existing UCSC Trackhub track stanza and returns the appropriate TrackSp
 
 import logging
 
-from .components import DEFAULT_STANZA_VISIBILITY, BamSpec, BigWigSpec, BedSpec, BigInteractSpec, VcfSpec, HiCSpec
+from .tracks import DEFAULT_STANZA_VISIBILITY, BamSpec, BigWigSpec, BedSpec, BigInteractSpec, VcfSpec, HiCSpec
 
 logger = logging.getLogger(__name__)
 

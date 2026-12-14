@@ -1,9 +1,9 @@
-"""Unit tests for hub2gos.containers module."""
+"""Unit tests for hub2gos.views module."""
 
 import pytest
 import gosling as gos
-from hub2gos.containers import ViewSpec, MultiWigSpec, HiCViewSpec
-from hub2gos.components import BigWigSpec, HiCSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
+from hub2gos.views import ViewSpec, MultiWigSpec, HiCViewSpec
+from hub2gos.tracks import BigWigSpec, HiCSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
 
 TEST_URL = "https://example.com/test_file.bw"
 HIC_URL = "https://higlass.example.com/api/v1/tileset_info/?d=hic"

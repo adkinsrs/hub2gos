@@ -65,7 +65,7 @@ Pass a `RenderOptions` to either function. Every field is optional, and the obje
 | `url_check` | `"skip"` | What to do when a data URL can't be streamed: `"skip"` leaves the track out and reports it; `"error"` raises `TrackUrlError`. |
 | `colorblind` | `False` | Use the colorblind palette and the `"cividis"` Hi-C color scale (see [Colors](#colors)). |
 | `palette` | `None` | Your own track colors, used in place of the hub's (see [Colors](#colors)). |
-| `hic_colorscale` | `None` | HiGlass color scale for Hi-C tracks: `"viridis"`, `"grey"`, `"warm"`, `"spectral"`, `"cividis"`, `"bupu"`, `"rdbu"`, `"hot"` or `"pink"` (`HIC_COLORSCALES` in `hub2gos.components`). `None` means `"cividis"` in colorblind mode and `"bupu"` otherwise. |
+| `hic_colorscale` | `None` | HiGlass color scale for Hi-C tracks: `"viridis"`, `"grey"`, `"warm"`, `"spectral"`, `"cividis"`, `"bupu"`, `"rdbu"`, `"hot"` or `"pink"` (`HIC_COLORSCALES` in `hub2gos.tracks`). `None` means `"cividis"` in colorblind mode and `"bupu"` otherwise. |
 | `hic_highlight` | `None` | `(chromosome, start, end)` to mark with a box on every Hi-C matrix (see [Hi-C tracks](#hi-c-tracks)). |
 | `builders` | `{}` | Your own `TrackSpec` subclass for a track type (see [Track type policy](#track-type-policy)). |
 | `refuse` | `{}` | Track types to leave out, each with a reason (see [Track type policy](#track-type-policy)). |
@@ -119,7 +119,7 @@ An application can decide which track types to draw and how, without changing hu
 
 ```python
 from hub2gos import RenderOptions
-from hub2gos.components import VcfSpec
+from hub2gos.tracks import VcfSpec
 
 class MyVcfSpec(VcfSpec):
     def get_encoding(self, width, height, prefix="", is_child=False):
@@ -147,7 +147,7 @@ validate_track_contents(stanzas, allowed_types=["bigWig", "bigBed", "bigInteract
 
 Each Hi-C track is drawn in its own square view, `width` pixels on each side, with id `{prefix}view-{track}`. The matrix inside has id `{prefix}track-{track}`.
 
-`RenderOptions(hic_highlight=("chr7", 100000, 200000))` draws a translucent yellow box over that region on both axes of every Hi-C matrix, for example around the gene being viewed. The chromosome name must match the hub's exactly (`chr7` and `7` are different), and the positions must be whole numbers with `0 <= start < end`. The box is a track with id `{prefix}highlight-{track}`. Its look is set by `HIC_HIGHLIGHT_COLOR`, `HIC_HIGHLIGHT_OPACITY` and `HIC_HIGHLIGHT_STROKE_WIDTH` in `hub2gos.containers`.
+`RenderOptions(hic_highlight=("chr7", 100000, 200000))` draws a translucent yellow box over that region on both axes of every Hi-C matrix, for example around the gene being viewed. The chromosome name must match the hub's exactly (`chr7` and `7` are different), and the positions must be whole numbers with `0 <= start < end`. The box is a track with id `{prefix}highlight-{track}`. Its look is set by `HIC_HIGHLIGHT_COLOR`, `HIC_HIGHLIGHT_OPACITY` and `HIC_HIGHLIGHT_STROKE_WIDTH` in `hub2gos.views`.
 
 ## Track and view ids
 

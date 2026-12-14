@@ -10,9 +10,9 @@ import logging
 
 import colorcet
 import gosling as gos
-from .factory import TrackSpecFactory, TRACK_TYPE_MAP
-from .components import HiCSpec, DEFAULT_HIC_COLORSCALE
-from .containers import MultiWigSpec, HiCViewSpec
+from .track_factory import TrackSpecFactory, TRACK_TYPE_MAP
+from .tracks import HiCSpec, DEFAULT_HIC_COLORSCALE
+from .views import MultiWigSpec, HiCViewSpec
 from .exceptions import TrackUrlError
 from .options import (
     BuildResult,

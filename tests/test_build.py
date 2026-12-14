@@ -1,10 +1,10 @@
-"""Unit tests for hub2gos.compiler module."""
+"""Unit tests for hub2gos.build module."""
 
 import pytest
 import gosling as gos
-from hub2gos.compiler import build_tracks, compile_track_stanzas, zoom_view_to_domain, COLORBLIND_PALETTE
+from hub2gos.build import build_tracks, compile_track_stanzas, zoom_view_to_domain, COLORBLIND_PALETTE
 from hub2gos.options import RenderOptions, SkippedTrack
-from hub2gos.components import BigWigSpec, HiCSpec
+from hub2gos.tracks import BigWigSpec, HiCSpec
 from hub2gos.exceptions import TrackUrlError
 
 @pytest.fixture

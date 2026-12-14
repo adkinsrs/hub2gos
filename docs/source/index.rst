@@ -20,28 +20,13 @@ CLI Reference
 API Reference
 =============
 
-.. automodule:: hub2gos.compiler
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-.. automodule:: hub2gos.components
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-.. automodule:: hub2gos.containers
+.. automodule:: hub2gos.build
    :members:
    :undoc-members:
    :show-inheritance:
 
 .. automodule:: hub2gos.exceptions
    :members:
-   :show-inheritance:
-
-.. automodule:: hub2gos.factory
-   :members:
-   :undoc-members:
    :show-inheritance:
 
 .. automodule:: hub2gos.options
@@ -53,7 +38,22 @@ API Reference
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: hub2gos.track_factory
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: hub2gos.tracks
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: hub2gos.utils
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: hub2gos.views
    :members:
    :undoc-members:
    :show-inheritance:

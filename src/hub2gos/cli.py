@@ -7,9 +7,9 @@ import logging
 import sys
 
 from .parser import load_hub
-from .compiler import compile_track_stanzas
+from .build import compile_track_stanzas
 from .options import RenderOptions
-from .components import VALID_X_AXES, DEFAULT_X_AXIS
+from .tracks import VALID_X_AXES, DEFAULT_X_AXIS
 
 logger = logging.getLogger(__name__)
 

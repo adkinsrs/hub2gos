@@ -1,5 +1,7 @@
 """
-Handles Gosling Track configurations for different data types (BigWig, BED, BigInteract).
+Track templates: one TrackSpec subclass per UCSC track type, and the track defaults.
+
+The view templates that draw several tracks as one view are in views.py.
 """
 
 import logging

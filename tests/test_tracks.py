@@ -1,8 +1,8 @@
-"""Unit tests for hub2gos.components module."""
+"""Unit tests for hub2gos.tracks module."""
 
 import pytest
 import gosling as gos
-from hub2gos.components import (
+from hub2gos.tracks import (
     BamSpec,
     BigWigSpec,
     BedSpec,

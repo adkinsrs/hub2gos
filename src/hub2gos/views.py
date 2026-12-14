@@ -1,9 +1,9 @@
 """
 View templates: ViewSpec subclasses that draw one or more tracks as a single Gosling view.
 
-These are the view counterpart to the TrackSpec classes in components.py. MultiWigSpec overlays
+These are the view counterpart to the TrackSpec classes in tracks.py. MultiWigSpec overlays
 the bigWig members of a UCSC multiWig container, and HiCViewSpec wraps one Hi-C track in a square
-view with an optional highlight. build_tracks() in compiler.py decides which template a stanza
+view with an optional highlight. build_tracks() in build.py decides which template a stanza
 needs, because the choice depends on more than one stanza (a container and its members) or on a
 track type. Add a new view template here, and the rule that picks it in build_tracks().
 """
@@ -11,7 +11,7 @@ track type. Add a new view template here, and the rule that picks it in build_tr
 import logging
 
 import gosling as gos
-from .components import TrackSpec, HiCSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
+from .tracks import TrackSpec, HiCSpec, TRACK_DEFAULT_WIDTH, TRACK_DEFAULT_HEIGHT
 from .utils import check_region
 
 logger = logging.getLogger(__name__)
