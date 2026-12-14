@@ -1,5 +1,7 @@
 """Unit tests for hub2gos.parser module."""
 
+import socket
+
 import pytest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
@@ -14,9 +16,11 @@ from hub2gos.parser import (
     parse_tracks_from_trackdb,
     validate_hub_contents,
     validate_track_contents,
-    fetch_trackdb_path
+    fetch_trackdb_path,
+    load_hub,
 )
 from hub2gos.exceptions import HubValidationError
+from hub2gos.parser import MAX_REDIRECTS
 
 DATA_DIR = Path(__file__).parent / "data"
 DATA_URL = "https://raw.githubusercontent.com/adkinsrs/hub2gos/refs/heads/main/tests/data"  # Not currently used. MagicMock is used instead
@@ -450,18 +454,122 @@ class TestReadContents:
             _read_contents("/nonexistent/path/hub.txt")
 
     def test_reads_url(self):
-        mock_response = MagicMock()
-        mock_response.text = "hub test\n"
-        with patch("hub2gos.parser.requests.get", return_value=mock_response):
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve({"example.com": "93.184.216.34"})), \
+             patch("hub2gos.parser.requests.get", return_value=_response("hub test\n")):
             result = _read_contents("https://example.com/hub.txt", is_url=True)
         assert result == "hub test\n"
 
     def test_url_raises_on_bad_status(self):
-        mock_response = MagicMock()
+        mock_response = _response(status=404)
         mock_response.raise_for_status.side_effect = Exception("404")
-        with patch("hub2gos.parser.requests.get", return_value=mock_response):
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve({"example.com": "93.184.216.34"})), \
+             patch("hub2gos.parser.requests.get", return_value=mock_response):
             with pytest.raises(Exception):
                 _read_contents("https://example.com/hub.txt", is_url=True)
+
+
+ONE_FILE_HUB = """hub test_hub
+shortLabel Test hub
+longLabel Test hub
+email someone@example.com
+useOneFile on
+genome mm10
+
+track t1
+type bigWig
+bigDataUrl https://example.com/t1.bw
+shortLabel t1
+longLabel t1
+visibility dense
+"""
+
+STANDARD_HUB_WITH_PRIVATE_GENOMES = """hub test_hub
+shortLabel Test hub
+longLabel Test hub
+email someone@example.com
+genomesFile http://internal.example/genomes.txt
+"""
+
+
+def _response(text="", status=200, location=None):
+    """A fake requests.Response: a page, or a redirect when location is given."""
+    response = MagicMock()
+    response.status_code = status
+    response.text = text
+    response.is_redirect = location is not None
+    response.headers = {"Location": location} if location else {}
+    return response
+
+
+def _resolve(addresses):
+    """A fake socket.getaddrinfo that resolves each host name to the given IP address."""
+    def getaddrinfo(host, *args, **kwargs):
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (addresses[host], 0))]
+    return getaddrinfo
+
+
+class TestLoadHubRemoteFetchSafety:
+    """Regression: load_hub fetched remote hub files with no timeout and no check for private addresses.
+
+    Every network request needs a timeout, and a hub URL from a user must not reach internal hosts
+    (loopback, private or link-local addresses), including through genomes.txt or a redirect.
+    """
+
+    ADDRESSES = {"example.com": "93.184.216.34", "internal.example": "10.0.0.5"}
+
+    @pytest.fixture(autouse=True)
+    def production_mode(self, monkeypatch):
+        monkeypatch.delenv("ENVIRONMENT", raising=False)
+
+    def test_every_fetch_has_a_timeout(self):
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
+             patch("hub2gos.parser.requests.get", return_value=_response(ONE_FILE_HUB)) as mock_get:
+            load_hub("https://example.com/hub.txt")
+        assert mock_get.call_args_list, "expected the hub to be fetched"
+        assert all(call.kwargs.get("timeout") for call in mock_get.call_args_list)
+
+    def test_hub_on_a_private_address_is_not_fetched(self):
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
+             patch("hub2gos.parser.requests.get", return_value=_response(ONE_FILE_HUB)) as mock_get:
+            with pytest.raises(HubValidationError, match="public"):
+                load_hub("http://internal.example/hub.txt")
+        mock_get.assert_not_called()
+
+    def test_genomes_file_on_a_private_address_is_not_fetched(self):
+        responses = [
+            _response(STANDARD_HUB_WITH_PRIVATE_GENOMES),
+            _response("genome mm10\ntrackDb mm10/trackDb.txt\n"),
+            _response(ONE_FILE_HUB.split("\n\n", 1)[1]),  # the track stanza, as a trackDb.txt
+        ]
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
+             patch("hub2gos.parser.requests.get", side_effect=responses) as mock_get:
+            with pytest.raises(HubValidationError, match="public"):
+                load_hub("https://example.com/hub.txt", assembly="mm10")
+        assert [call.args[0] for call in mock_get.call_args_list] == ["https://example.com/hub.txt"]
+
+    def test_redirect_to_a_private_address_is_not_followed(self):
+        redirect = _response(status=302, location="http://internal.example/hub.txt")
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
+             patch("hub2gos.parser.requests.get", side_effect=[redirect, _response(ONE_FILE_HUB)]) as mock_get:
+            with pytest.raises(HubValidationError, match="public"):
+                load_hub("https://example.com/hub.txt")
+        assert [call.args[0] for call in mock_get.call_args_list] == ["https://example.com/hub.txt"]
+
+    def test_redirect_to_a_public_address_is_followed(self):
+        redirect = _response(status=301, location="/moved/hub.txt")
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
+             patch("hub2gos.parser.requests.get", side_effect=[redirect, _response(ONE_FILE_HUB)]) as mock_get:
+            stanzas = load_hub("https://example.com/hub.txt")
+        assert [stanza["track"] for stanza in stanzas] == ["t1"]
+        assert mock_get.call_args_list[1].args[0] == "https://example.com/moved/hub.txt"
+
+    def test_endless_redirects_give_up(self):
+        loop = _response(status=302, location="https://example.com/hub.txt")
+        with patch("hub2gos.parser.socket.getaddrinfo", side_effect=_resolve(self.ADDRESSES)), \
+             patch("hub2gos.parser.requests.get", return_value=loop) as mock_get:
+            with pytest.raises(HubValidationError, match="redirects"):
+                load_hub("https://example.com/hub.txt")
+        assert mock_get.call_count == MAX_REDIRECTS + 1
 
 
 class TestJoinPath:
