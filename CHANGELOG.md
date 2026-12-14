@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `validate_track_contents` takes `check_extensions`, a list of track types whose data file must end with an ending Gosling can read (each type's `URL_EXTENSIONS`, such as `.bw` or `.bigwig` for bigWig). It checks `gos_url` if set, otherwise `bigDataUrl`, and raises `HubValidationError` naming the track and the accepted endings. An optional `file_names` mapping checks a file name instead of the URL, for files not uploaded yet. The default checks nothing. This lets an application reject at upload a track that `build_tracks` would otherwise skip with reason `url_check`.
+
 ## [0.6.0] - 2026-12-14
 
 ### Added
