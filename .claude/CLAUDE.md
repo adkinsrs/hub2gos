@@ -20,6 +20,8 @@ The pipeline runs in one direction:
 
 `utils.py` holds helpers used in more than one place, such as the position-string parser and the spec node search and replace.
 
+`components.py`, `containers.py`, `factory.py` and `compiler.py` are the pre-0.6.0 names of `tracks.py`, `views.py`, `track_factory.py` and `build.py`. They only re-export the new module and warn. Don't add code to them, and don't import them from inside the package.
+
 ## Relationship to gEAR
 
 The code started in gEAR (https://github.com/IGS/gEAR). The plan is for gEAR to import hub2gos instead of keeping its own copy. In gEAR the equivalent code lives in:
