@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Welcome to hub2gos documentation! &#8212; hub2gos 0.6.0 documentation</title>
+    <title>Welcome to hub2gos documentation! &#8212; hub2gos 0.7.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=8fa8b3e9"></script>
+    <script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
@@ -48,7 +48,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.6" />
+  <meta name="docsearch:version" content="0.7" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -116,7 +116,7 @@
   
   
   
-    <p class="title logo__title">hub2gos 0.6.0 documentation</p>
+    <p class="title logo__title">hub2gos 0.7.0 documentation</p>
   
 </a></div>
     
@@ -346,13 +346,13 @@
 <h3>CLI Usage<a class="headerlink" href="#cli-usage" title="Link to this heading">#</a></h3>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>usage: python -m hub2gos.cli [-h] [-o OUTPUT] [-c COORDS] [-a ASSEMBLY]
                              [--x-axis {none,top,bottom}] [--colorblind]
-                             [--strict-urls] [-v]
+                             [--strict-urls] [--allow-private-urls] [-v]
                              hub_file
 
 Convert UCSC TrackHub track information to a Gosling Spec
 
 positional arguments:
-  hub_file              Path to local hub.txt file. Supports both standard and useOneFile modes.
+  hub_file              Path or http(s) URL to a hub.txt file. Supports both standard and useOneFile modes.
 
 options:
   -h, --help            show this help message and exit
@@ -369,6 +369,8 @@ options:
                         and use the 'cividis' color scale for Hi-C tracks
   --strict-urls         Stop with an error when a track's data URL can't be streamed by Gosling,
                         instead of warning and leaving the track out
+  --allow-private-urls  Fetch a hub URL even if it, or a URL it leads to, is on a private or local
+                        address (e.g. a development server at localhost). Only use with hubs you trust
   -v, --verbose         Enable detailed logging output
 </pre></div>
 </div>
@@ -1023,13 +1025,16 @@ on any line of the stanza. The assembly name must match exactly.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="hub2gos.parser.load_hub">
-<span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">load_hub</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hub_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">assembly</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.load_hub" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">load_hub</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hub_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">assembly</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_private_urls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.load_hub" title="Link to this definition">#</a></dt>
 <dd><p>Orchestrates loading and parsing a UCSC Trackhub from a local or remote source.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>hub_path</strong> (<em>str</em>) – Path or URL to a hub.txt file.</p></li>
 <li><p><strong>assembly</strong> (<em>str</em><em>, </em><em>optional</em>) – Genome assembly (required for standard multi-file mode).</p></li>
+<li><p><strong>allow_private_urls</strong> (<em>bool</em><em>, </em><em>optional</em>) – Fetch remote hub files, and resolve bigDataUrls, even when
+they don’t resolve to a public address (e.g. a local development server). Defaults to False.
+Only turn this on for hub URLs you trust.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1079,13 +1084,15 @@ Track stanzas begin with ‘track &lt;name&gt;’ and are separated by blank lin
 
 <dl class="py function">
 <dt class="sig sig-object py" id="hub2gos.parser.parse_tracks_from_trackdb">
-<span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">parse_tracks_from_trackdb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trackdb_txt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trackdb_url</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.parse_tracks_from_trackdb" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">parse_tracks_from_trackdb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trackdb_txt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trackdb_url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_private_urls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.parse_tracks_from_trackdb" title="Link to this definition">#</a></dt>
 <dd><p>Parse track stanzas from a UCSC trackDb.txt file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>trackdb_txt</strong> (<em>str</em>) – The contents of a UCSC trackDb.txt file.</p></li>
 <li><p><strong>trackdb_url</strong> (<em>str</em>) – The base URL of the trackDb.txt file (used to resolve relative URLs).</p></li>
+<li><p><strong>allow_private_urls</strong> (<em>bool</em><em>, </em><em>optional</em>) – Resolve bigDataUrls even when they (or a redirect) don’t
+resolve to a public address. Defaults to False.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

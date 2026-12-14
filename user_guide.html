@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>User guide &#8212; hub2gos 0.6.0 documentation</title>
+    <title>User guide &#8212; hub2gos 0.7.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=8fa8b3e9"></script>
+    <script src="_static/documentation_options.js?v=fe7df9b0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide';</script>
@@ -49,7 +49,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.6" />
+  <meta name="docsearch:version" content="0.7" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -117,7 +117,7 @@
   
   
   
-    <p class="title logo__title">hub2gos 0.6.0 documentation</p>
+    <p class="title logo__title">hub2gos 0.7.0 documentation</p>
   
 </a></div>
     
@@ -355,11 +355,12 @@
 <section id="remote-hubs-public-addresses-only">
 <h3>Remote hubs: public addresses only<a class="headerlink" href="#remote-hubs-public-addresses-only" title="Link to this heading">#</a></h3>
 <p>When <code class="docutils literal notranslate"><span class="pre">load_hub()</span></code> is given a URL, it fetches the hub’s text files (hub.txt, genomes.txt and trackDb.txt) only from http(s) URLs that resolve to a public address. This applies to redirect targets as well: each one is checked before it is requested. A URL that resolves to a private, loopback or link-local address, such as <code class="docutils literal notranslate"><span class="pre">localhost</span></code>, <code class="docutils literal notranslate"><span class="pre">10.x.x.x</span></code> or <code class="docutils literal notranslate"><span class="pre">169.254.169.254</span></code>, raises <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code> without being requested.</p>
+<p>The same check applies when a track’s <code class="docutils literal notranslate"><span class="pre">bigDataUrl</span></code> is resolved to its final URL in standard mode. There, a problem doesn’t stop the hub loading: the track keeps its <code class="docutils literal notranslate"><span class="pre">bigDataUrl</span></code> as written, and a warning is logged.</p>
 <p>The reason is that a web application often passes a hub URL from its users straight to <code class="docutils literal notranslate"><span class="pre">load_hub()</span></code>, and the request is then made from the application’s server. Without this check, a user could point the server at addresses only it can reach, such as an internal service, a cloud provider’s metadata address, or the server itself, and read back what they return. This is called server-side request forgery. Making public addresses the only default keeps an application safe without it having to add its own check.</p>
 <p>To load a hub that isn’t on a public address:</p>
 <ul class="simple">
 <li><p>Pass a local file path instead of a URL. Files on disk are read directly, with no address check.</p></li>
-<li><p>For development with a local web server, set the environment variable <code class="docutils literal notranslate"><span class="pre">ENVIRONMENT=development</span></code>, which turns the check off. This is a holdover from gEAR and is planned to become an explicit option.</p></li>
+<li><p>Pass <code class="docutils literal notranslate"><span class="pre">allow_private_urls=True</span></code> to <code class="docutils literal notranslate"><span class="pre">load_hub()</span></code> (or <code class="docutils literal notranslate"><span class="pre">parse_tracks_from_trackdb()</span></code>), or <code class="docutils literal notranslate"><span class="pre">--allow-private-urls</span></code> on the command line, for example for a hub on a local development server. This turns the check off for that call, so only use it with hub URLs you trust, never with one a user typed in.</p></li>
 </ul>
 <p>Each fetch has a timeout (<code class="docutils literal notranslate"><span class="pre">FETCH_TIMEOUT</span></code>, 10 seconds). This limits how long hub2gos waits to connect, and then how long it waits between chunks of data. It doesn’t limit total download time, so a large or slow file that keeps sending data isn’t cut off. hub2gos never downloads track data such as BAM or bigWig files: Gosling reads those in the browser, straight from the URLs in the spec.</p>
 </section>
