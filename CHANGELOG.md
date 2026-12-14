@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `fetch_trackdb_path`, `parse_hub_from_file`, `parse_tracks_from_trackdb`, `validate_hub_contents`, `validate_track_contents` and `zoom_view_to_domain` can be imported from the `hub2gos` package itself, like `load_hub` and `build_tracks`, so callers don't need to know which module each one lives in.
+
 ### Changed
 
 - Modules renamed to say what they hold: `hub2gos.components` is now `hub2gos.tracks`, `hub2gos.containers` is now `hub2gos.views`, `hub2gos.factory` is now `hub2gos.track_factory`, and `hub2gos.compiler` is now `hub2gos.build`. Imports from the `hub2gos` package itself are unchanged. The test files are renamed to match.

@@ -18,7 +18,7 @@ stanzas = load_hub("path/to/hub.txt")
 
 In standard mode, a relative `bigDataUrl` is resolved against the trackDb file that contains it. Each stanza is validated. A hub or stanza with a problem raises `HubValidationError`, whose message names the track and the problem and is written for the hub's author. `HubValidationError` is a `ValueError`, so existing `except ValueError` code also catches it.
 
-If you read the hub files yourself, parse them with `parse_hub_from_file()` and `parse_tracks_from_trackdb()` from `hub2gos.parser`. Then validate them with `validate_hub_contents()` and `validate_track_contents()`.
+If you read the hub files yourself, parse them with `parse_hub_from_file()` (useOneFile mode) or `fetch_trackdb_path()` and `parse_tracks_from_trackdb()` (standard mode). Then validate them with `validate_hub_contents()` and `validate_track_contents()`. All of these can be imported from `hub2gos` itself, as can `load_hub()`, `build_tracks()`, `compile_track_stanzas()` and `RenderOptions`.
 
 ## Building a spec
 
@@ -138,7 +138,7 @@ options = RenderOptions(
 To reject a type when a hub is uploaded, before anything is drawn, validate with the list of types you accept:
 
 ```python
-from hub2gos.parser import validate_track_contents
+from hub2gos import validate_track_contents
 
 validate_track_contents(stanzas, allowed_types=["bigWig", "bigBed", "bigInteract", "hic", "vcfTabix"])
 ```
