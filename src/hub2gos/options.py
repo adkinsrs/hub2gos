@@ -2,7 +2,7 @@
 Options for turning track stanzas into Gosling tracks, and the result of doing so.
 
 RenderOptions is what a caller (the CLI, or an application such as gEAR) passes to
-compiler.build_tracks(). BuildResult is what comes back: the rendered tracks, plus a
+build.build_tracks(). BuildResult is what comes back: the rendered tracks, plus a
 SkippedTrack entry for every track that could not be drawn.
 """
 
@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from types import MappingProxyType
 
-from .components import (
+from .tracks import (
     DEFAULT_STANZA_VISIBILITY,
     DEFAULT_URL_CHECK,
     DEFAULT_VISIBILITY_SCALE,
