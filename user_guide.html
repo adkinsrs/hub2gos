@@ -561,6 +561,20 @@
 <span class="n">validate_track_contents</span><span class="p">(</span><span class="n">stanzas</span><span class="p">,</span> <span class="n">allowed_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"bigWig"</span><span class="p">,</span> <span class="s2">"bigBed"</span><span class="p">,</span> <span class="s2">"bigInteract"</span><span class="p">,</span> <span class="s2">"hic"</span><span class="p">,</span> <span class="s2">"vcfTabix"</span><span class="p">])</span>
 </pre></div>
 </div>
+<p>A track whose data file has the wrong ending, such as a bigWig called <code class="docutils literal notranslate"><span class="pre">signal.txt</span></code>, would otherwise be left out with reason <code class="docutils literal notranslate"><span class="pre">url_check</span></code> every time the hub is drawn. To tell the hub’s author at upload instead, list the track types to check:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">validate_track_contents</span><span class="p">(</span>
+    <span class="n">stanzas</span><span class="p">,</span>
+    <span class="n">check_extensions</span><span class="o">=</span><span class="p">[</span><span class="s2">"bigWig"</span><span class="p">,</span> <span class="s2">"vcfTabix"</span><span class="p">],</span>
+    <span class="n">file_names</span><span class="o">=</span><span class="p">{</span><span class="s2">"signal"</span><span class="p">:</span> <span class="s2">"signal.bw"</span><span class="p">},</span>  <span class="c1"># optional: files not uploaded yet</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">check_extensions</span></code> checks each listed type against the endings in its track class’s <code class="docutils literal notranslate"><span class="pre">URL_EXTENSIONS</span></code>: <code class="docutils literal notranslate"><span class="pre">.bw</span></code> or <code class="docutils literal notranslate"><span class="pre">.bigwig</span></code> for bigWig, <code class="docutils literal notranslate"><span class="pre">.vcf.gz</span></code> for vcfTabix, <code class="docutils literal notranslate"><span class="pre">.bed.gz</span></code> for bigBed, <code class="docutils literal notranslate"><span class="pre">.bam</span></code> for BAM. The file checked is the one Gosling will read: <code class="docutils literal notranslate"><span class="pre">gos_url</span></code> if set, otherwise <code class="docutils literal notranslate"><span class="pre">bigDataUrl</span></code>. A query string is ignored, and case doesn’t matter. A wrong ending raises <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code> naming the track and the accepted endings.</p></li>
+<li><p>Leave out types you convert before drawing. A bigBed is still <code class="docutils literal notranslate"><span class="pre">.bb</span></code> until you point <code class="docutils literal notranslate"><span class="pre">gos_url</span></code> at a <code class="docutils literal notranslate"><span class="pre">.bed.gz</span></code>. bigInteract and Hi-C tracks read HiGlass tilesets, which have no file ending, so listing them raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">file_names</span></code> maps a track name to a file name to check instead of the track’s URL, for a file that hasn’t been uploaded yet.</p></li>
+</ul>
+<p>The check looks only at the name. hub2gos doesn’t fetch the file, or check that a <code class="docutils literal notranslate"><span class="pre">.vcf.gz</span></code> or <code class="docutils literal notranslate"><span class="pre">.bed.gz</span></code> has its <code class="docutils literal notranslate"><span class="pre">.tbi</span></code> index next to it.</p>
 </section>
 <section id="hi-c-tracks">
 <h2>Hi-C tracks<a class="headerlink" href="#hi-c-tracks" title="Link to this heading">#</a></h2>

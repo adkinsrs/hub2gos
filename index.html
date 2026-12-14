@@ -1115,7 +1115,7 @@ Track stanzas begin with ‘track &lt;name&gt;’ and are separated by blank lin
 
 <dl class="py function">
 <dt class="sig sig-object py" id="hub2gos.parser.validate_track_contents">
-<span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">validate_track_contents</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">track_stanzas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allowed_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.validate_track_contents" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">validate_track_contents</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">track_stanzas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allowed_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_extensions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.validate_track_contents" title="Link to this definition">#</a></dt>
 <dd><p>Validate the contents of track stanzas parsed from a UCSC Trackhub.</p>
 <p>A null “container” or “parent” value is removed from its stanza.</p>
 <dl class="field-list simple">
@@ -1124,10 +1124,19 @@ Track stanzas begin with ‘track &lt;name&gt;’ and are separated by blank lin
 <li><p><strong>track_stanzas</strong> (<em>list</em>) – List of dictionaries, each representing a track stanza.</p></li>
 <li><p><strong>allowed_types</strong> (<em>Iterable</em><em>[</em><em>str</em><em>]</em><em>, </em><em>optional</em>) – Track types to accept. Defaults to VALID_TYPES. An application
 can pass a narrower list to reject a type when a hub is uploaded, e.g. one without “bam”.</p></li>
+<li><p><strong>check_extensions</strong> (<em>Iterable</em><em>[</em><em>str</em><em>]</em><em>, </em><em>optional</em>) – Track types whose data file must end with a file ending
+Gosling can read (the type’s TrackSpec.URL_EXTENSIONS, e.g. “.bw” or “.bigwig” for bigWig).
+The file checked is gos_url if set, otherwise bigDataUrl, ignoring any query string. Defaults to
+no check. Leave out types the caller converts before drawing (e.g. bigBed, before gos_url is set).</p></li>
+<li><p><strong>file_names</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>, </em><em>optional</em>) – Track name -&gt; file name to check instead of the track’s
+URL, for a file that hasn’t been uploaded yet.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#hub2gos.exceptions.HubValidationError" title="hub2gos.exceptions.HubValidationError"><strong>HubValidationError</strong></a> – With a message for the hub’s author naming the track and the problem.</p>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#hub2gos.exceptions.HubValidationError" title="hub2gos.exceptions.HubValidationError"><strong>HubValidationError</strong></a> – With a message for the hub’s author naming the track and the problem.</p></li>
+<li><p><strong>ValueError</strong> – If check_extensions names a track type that has no list of file endings.</p></li>
+</ul>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
