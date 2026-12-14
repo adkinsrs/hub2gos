@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `load_hub` now fetches remote hub.txt, genomes.txt and trackDb files with a timeout (`FETCH_TIMEOUT`, 10 seconds), and refuses any URL that isn't http(s) or doesn't resolve to a public address, raising `HubValidationError`. This applies to the hub URL, a `genomesFile` or `trackDb` on another host, and every redirect, which is now followed one step at a time (at most `MAX_REDIRECTS`, 5) so each address is checked before it is requested. Before, these fetches had no timeout and no address check, so a hub URL from a user could reach internal hosts.
+
 ### Added
 
 - `validate_track_contents` takes `check_extensions`, a list of track types whose data file must end with an ending Gosling can read (each type's `URL_EXTENSIONS`, such as `.bw` or `.bigwig` for bigWig). It checks `gos_url` if set, otherwise `bigDataUrl`, and raises `HubValidationError` naming the track and the accepted endings. An optional `file_names` mapping checks a file name instead of the URL, for files not uploaded yet. The default checks nothing. This lets an application reject at upload a track that `build_tracks` would otherwise skip with reason `url_check`.

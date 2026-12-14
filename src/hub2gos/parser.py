@@ -22,6 +22,11 @@ logger = logging.getLogger(__name__)
 VALID_TYPES = ["bam", "bigWig", "bigBed", "bigInteract", "hic", "vcfTabix"]
 VALID_CONTAINER_TYPES = ["multiWig"]
 
+#: Seconds to wait for a remote hub file before giving up.
+FETCH_TIMEOUT = 10
+#: Most redirects followed when fetching a remote hub file.
+MAX_REDIRECTS = 5
+
 # These are the fields that we will use for Gosling, though other fields will be preserved for compatibility with the UCSC Genome Browser.
 # These are valid UCSC fields and will not include custom fields for Gosling (marked with "gos_").
 HUB_FIELDS = ["hub", "shortLabel", "longLabel", "email", "useOneFile", "genome", "genomesFile"]
@@ -199,17 +204,34 @@ def _read_contents(path: str, is_url: bool=False) -> str:
 
     Raises:
         FileNotFoundError: If the local file does not exist.
+        HubValidationError: If the URL, or a URL it redirects to, doesn't resolve to a public address.
         requests.RequestException: If the URL cannot be fetched.
     """
     if is_url:
-        response = requests.get(path)
-        response.raise_for_status()
-        return response.text
+        return _fetch_public_url(path)
     else:
         if not os.path.isfile(path):
             raise FileNotFoundError(f"File not found: {path}")
         with open(path, "r") as f:
             return f.read()
+
+def _fetch_public_url(url: str) -> str:
+    """
+    Fetch a URL's text, refusing any URL (including a redirect target) that isn't a public http(s) address.
+
+    Redirects are followed one at a time, so each address is checked before it is requested.
+    """
+    for _ in range(MAX_REDIRECTS + 1):
+        if not _is_safe_public_http_url(url):
+            raise HubValidationError(
+                f"Refusing to fetch '{url}': hub files must be at an http(s) URL that resolves to a public address."
+            )
+        response = requests.get(url, timeout=FETCH_TIMEOUT, allow_redirects=False)
+        if not response.is_redirect:
+            response.raise_for_status()
+            return response.text
+        url = urljoin(url, response.headers["Location"])
+    raise HubValidationError(f"Gave up fetching '{url}' after {MAX_REDIRECTS} redirects.")
 
 def _join_path(base: str, relative: str, is_url: bool) -> str:
     """
@@ -272,9 +294,11 @@ def load_hub(hub_path: str, assembly: str | None = None) -> list[dict]:
         list[dict]: List of parsed track stanza dictionaries ready for compilation.
 
     Raises:
-        HubValidationError: If the hub or its track stanzas fail validation.
+        HubValidationError: If the hub or its track stanzas fail validation, or a remote hub file's URL
+            (or a URL it redirects to) isn't http(s) at a public address.
         ValueError: If assembly is missing in standard mode, or the assembly is not in genomes.txt.
         FileNotFoundError: If required files are not found.
+        requests.RequestException: If a remote hub file can't be fetched, including a timeout after FETCH_TIMEOUT seconds.
     """
     # TODO: detect remote vs local and fetch accordingly
     is_url = False

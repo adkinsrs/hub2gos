@@ -20,6 +20,19 @@ In standard mode, a relative `bigDataUrl` is resolved against the trackDb file t
 
 If you read the hub files yourself, parse them with `parse_hub_from_file()` (useOneFile mode) or `fetch_trackdb_path()` and `parse_tracks_from_trackdb()` (standard mode). Then validate them with `validate_hub_contents()` and `validate_track_contents()`. All of these can be imported from `hub2gos` itself, as can `load_hub()`, `build_tracks()`, `compile_track_stanzas()` and `RenderOptions`.
 
+### Remote hubs: public addresses only
+
+When `load_hub()` is given a URL, it fetches the hub's text files (hub.txt, genomes.txt and trackDb.txt) only from http(s) URLs that resolve to a public address. This applies to redirect targets as well: each one is checked before it is requested. A URL that resolves to a private, loopback or link-local address, such as `localhost`, `10.x.x.x` or `169.254.169.254`, raises `HubValidationError` without being requested.
+
+The reason is that a web application often passes a hub URL from its users straight to `load_hub()`, and the request is then made from the application's server. Without this check, a user could point the server at addresses only it can reach, such as an internal service, a cloud provider's metadata address, or the server itself, and read back what they return. This is called server-side request forgery. Making public addresses the only default keeps an application safe without it having to add its own check.
+
+To load a hub that isn't on a public address:
+
+* Pass a local file path instead of a URL. Files on disk are read directly, with no address check.
+* For development with a local web server, set the environment variable `ENVIRONMENT=development`, which turns the check off. This is a holdover from gEAR and is planned to become an explicit option.
+
+Each fetch has a timeout (`FETCH_TIMEOUT`, 10 seconds). This limits how long hub2gos waits to connect, and then how long it waits between chunks of data. It doesn't limit total download time, so a large or slow file that keeps sending data isn't cut off. hub2gos never downloads track data such as BAM or bigWig files: Gosling reads those in the browser, straight from the URLs in the spec.
+
 ## Building a spec
 
 There are two ways to turn stanzas into Gosling:
