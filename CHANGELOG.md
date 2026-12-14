@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-14
+
 ### Deprecated
 
 - The old module names (`hub2gos.components`, `hub2gos.containers`, `hub2gos.factory` and `hub2gos.compiler`) will be removed in 0.8.0, and their `DeprecationWarning` now says so. The 0.6.0 notes had planned this for 0.7.0.
