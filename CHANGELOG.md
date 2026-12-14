@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-14
+
 ### Added
 
 - `allow_private_urls` keyword argument on `load_hub()` and `parse_tracks_from_trackdb()`, and the CLI's `--allow-private-urls` flag, to fetch hubs on private or local addresses on purpose (for example a local development server).
