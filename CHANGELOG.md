@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
-- The old module names (`hub2gos.components`, `hub2gos.containers`, `hub2gos.factory` and `hub2gos.compiler`) still import, re-exporting the new modules, but emit a `DeprecationWarning`. They will be removed in a later minor release.
+- The old module names (`hub2gos.components`, `hub2gos.containers`, `hub2gos.factory` and `hub2gos.compiler`) still import, re-exporting the new modules, but emit a `DeprecationWarning`. They will be removed in a later minor release (0.7.0).
 
 ## [0.5.0] - 2026-12-13
 
