@@ -352,6 +352,17 @@
 </div>
 <p>In standard mode, a relative <code class="docutils literal notranslate"><span class="pre">bigDataUrl</span></code> is resolved against the trackDb file that contains it. Each stanza is validated. A hub or stanza with a problem raises <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code>, whose message names the track and the problem and is written for the hub’s author. <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code> is a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, so existing <code class="docutils literal notranslate"><span class="pre">except</span> <span class="pre">ValueError</span></code> code also catches it.</p>
 <p>If you read the hub files yourself, parse them with <code class="docutils literal notranslate"><span class="pre">parse_hub_from_file()</span></code> (useOneFile mode) or <code class="docutils literal notranslate"><span class="pre">fetch_trackdb_path()</span></code> and <code class="docutils literal notranslate"><span class="pre">parse_tracks_from_trackdb()</span></code> (standard mode). Then validate them with <code class="docutils literal notranslate"><span class="pre">validate_hub_contents()</span></code> and <code class="docutils literal notranslate"><span class="pre">validate_track_contents()</span></code>. All of these can be imported from <code class="docutils literal notranslate"><span class="pre">hub2gos</span></code> itself, as can <code class="docutils literal notranslate"><span class="pre">load_hub()</span></code>, <code class="docutils literal notranslate"><span class="pre">build_tracks()</span></code>, <code class="docutils literal notranslate"><span class="pre">compile_track_stanzas()</span></code> and <code class="docutils literal notranslate"><span class="pre">RenderOptions</span></code>.</p>
+<section id="remote-hubs-public-addresses-only">
+<h3>Remote hubs: public addresses only<a class="headerlink" href="#remote-hubs-public-addresses-only" title="Link to this heading">#</a></h3>
+<p>When <code class="docutils literal notranslate"><span class="pre">load_hub()</span></code> is given a URL, it fetches the hub’s text files (hub.txt, genomes.txt and trackDb.txt) only from http(s) URLs that resolve to a public address. This applies to redirect targets as well: each one is checked before it is requested. A URL that resolves to a private, loopback or link-local address, such as <code class="docutils literal notranslate"><span class="pre">localhost</span></code>, <code class="docutils literal notranslate"><span class="pre">10.x.x.x</span></code> or <code class="docutils literal notranslate"><span class="pre">169.254.169.254</span></code>, raises <code class="docutils literal notranslate"><span class="pre">HubValidationError</span></code> without being requested.</p>
+<p>The reason is that a web application often passes a hub URL from its users straight to <code class="docutils literal notranslate"><span class="pre">load_hub()</span></code>, and the request is then made from the application’s server. Without this check, a user could point the server at addresses only it can reach, such as an internal service, a cloud provider’s metadata address, or the server itself, and read back what they return. This is called server-side request forgery. Making public addresses the only default keeps an application safe without it having to add its own check.</p>
+<p>To load a hub that isn’t on a public address:</p>
+<ul class="simple">
+<li><p>Pass a local file path instead of a URL. Files on disk are read directly, with no address check.</p></li>
+<li><p>For development with a local web server, set the environment variable <code class="docutils literal notranslate"><span class="pre">ENVIRONMENT=development</span></code>, which turns the check off. This is a holdover from gEAR and is planned to become an explicit option.</p></li>
+</ul>
+<p>Each fetch has a timeout (<code class="docutils literal notranslate"><span class="pre">FETCH_TIMEOUT</span></code>, 10 seconds). This limits how long hub2gos waits to connect, and then how long it waits between chunks of data. It doesn’t limit total download time, so a large or slow file that keeps sending data isn’t cut off. hub2gos never downloads track data such as BAM or bigWig files: Gosling reads those in the browser, straight from the URLs in the spec.</p>
+</section>
 </section>
 <section id="building-a-spec">
 <h2>Building a spec<a class="headerlink" href="#building-a-spec" title="Link to this heading">#</a></h2>
@@ -691,7 +702,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loading-a-hub">Loading a hub</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loading-a-hub">Loading a hub</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#remote-hubs-public-addresses-only">Remote hubs: public addresses only</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-a-spec">Building a spec</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rendering-options">Rendering options</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#skipped-tracks">Skipped tracks</a></li>

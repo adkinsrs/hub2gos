@@ -983,6 +983,18 @@ Refusal wins over builders.</p>
 
 <p id="module-hub2gos.parser">Parse a UCSC Trackhub file and return a list of track stanzas as dictionaries.</p>
 <p>Can accept UCSC useOneFile mode trackhub files or the more common multi-file trackhub format.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="hub2gos.parser.FETCH_TIMEOUT">
+<span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">FETCH_TIMEOUT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></span><a class="headerlink" href="#hub2gos.parser.FETCH_TIMEOUT" title="Link to this definition">#</a></dt>
+<dd><p>Seconds to wait for a remote hub file before giving up.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="hub2gos.parser.MAX_REDIRECTS">
+<span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">MAX_REDIRECTS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></span><a class="headerlink" href="#hub2gos.parser.MAX_REDIRECTS" title="Link to this definition">#</a></dt>
+<dd><p>Most redirects followed when fetching a remote hub file.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="hub2gos.parser.fetch_trackdb_path">
 <span class="sig-prename descclassname"><span class="pre">hub2gos.parser.</span></span><span class="sig-name descname"><span class="pre">fetch_trackdb_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">genomes_txt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">assembly</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hub2gos.parser.fetch_trackdb_path" title="Link to this definition">#</a></dt>
@@ -1028,9 +1040,11 @@ on any line of the stanza. The assembly name must match exactly.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="#hub2gos.exceptions.HubValidationError" title="hub2gos.exceptions.HubValidationError"><strong>HubValidationError</strong></a> – If the hub or its track stanzas fail validation.</p></li>
+<li><p><a class="reference internal" href="#hub2gos.exceptions.HubValidationError" title="hub2gos.exceptions.HubValidationError"><strong>HubValidationError</strong></a> – If the hub or its track stanzas fail validation, or a remote hub file’s URL
+    (or a URL it redirects to) isn’t http(s) at a public address.</p></li>
 <li><p><strong>ValueError</strong> – If assembly is missing in standard mode, or the assembly is not in genomes.txt.</p></li>
 <li><p><strong>FileNotFoundError</strong> – If required files are not found.</p></li>
+<li><p><strong>requests.RequestException</strong> – If a remote hub file can’t be fetched, including a timeout after FETCH_TIMEOUT seconds.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1828,6 +1842,8 @@ or none of its members could be drawn.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.options.SkippedTrack.to_dict"><code class="docutils literal notranslate"><span class="pre">SkippedTrack.to_dict()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.parser.FETCH_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">FETCH_TIMEOUT</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.parser.MAX_REDIRECTS"><code class="docutils literal notranslate"><span class="pre">MAX_REDIRECTS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.parser.fetch_trackdb_path"><code class="docutils literal notranslate"><span class="pre">fetch_trackdb_path()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.parser.load_hub"><code class="docutils literal notranslate"><span class="pre">load_hub()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hub2gos.parser.parse_hub_from_file"><code class="docutils literal notranslate"><span class="pre">parse_hub_from_file()</span></code></a></li>
