@@ -33,6 +33,8 @@ To load a hub that isn't on a public address:
 * Pass a local file path instead of a URL. Files on disk are read directly, with no address check.
 * Pass `allow_private_urls=True` to `load_hub()` (or `parse_tracks_from_trackdb()`), or `--allow-private-urls` on the command line, for example for a hub on a local development server. This turns the check off for that call, so only use it with hub URLs you trust, never with one a user typed in.
 
+The check has one known limit. It looks up the host name to check the address, and the request then looks the name up again to connect. Someone who controls a domain's DNS can answer the first lookup with a public address and the second with an internal one, so the request reaches an address that was never checked. This is called DNS rebinding. If your application passes any URL a user gives it to `load_hub()`, also block the server from reaching internal addresses at the network level (for example with an egress proxy or firewall rules), or accept hub URLs only from domains you trust.
+
 Each fetch has a timeout (`FETCH_TIMEOUT`, 10 seconds). This limits how long hub2gos waits to connect, and then how long it waits between chunks of data. It doesn't limit total download time, so a large or slow file that keeps sending data isn't cut off. hub2gos never downloads track data such as BAM or bigWig files: Gosling reads those in the browser, straight from the URLs in the spec.
 
 ## Building a spec
